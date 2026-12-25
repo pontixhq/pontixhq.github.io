@@ -1,5 +1,6 @@
 import * as E from './engine.js';
 import {logo} from './logo.js';
+import {toy} from './toy.js';
 import {codeScenes} from './codes.js';
 import {lane as buildLane} from './lanes.js';
 const {C,cap,slab,socket,spring,clamp,lerp,still}=E;
@@ -13,6 +14,9 @@ const home=$('.home'),mark2=logo($('.logo'),still);
 home.addEventListener('pointerdown',()=>{mark2.press(true);addEventListener('pointerup',mark2.release,{once:true});addEventListener('pointercancel',mark2.release,{once:true})});
 home.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!mark2.busy)mark2.press()});home.addEventListener('contextmenu',e=>{if(E.phone)e.preventDefault()});
 home.addEventListener('click',e=>{e.preventDefault();if(!mark2.busy)mark2.press();scrollTo({top:0,behavior:still?'auto':'smooth'})});
+
+/* the big flat name at the end: also without WebGL, and a still picture when the visitor asked for less motion */
+if(!still)toy($('#toy'));
 
 /* copy buttons work even without WebGL */
 $$('.copy').forEach(b=>b.onclick=async()=>{const n=$('#'+b.dataset.for);let t='Copied';try{await navigator.clipboard.writeText(n.textContent)}catch{getSelection().selectAllChildren(n);t='Selected'}b.textContent=t;b.classList.add('done');setTimeout(()=>{b.textContent='Copy';b.classList.remove('done')},1600)});
@@ -46,7 +50,7 @@ $('#c-next').onclick=()=>family((famAt+1)%FAM.length);$('#c-prev').onclick=()=>f
 async function scenes(){
   try{await Promise.race([Promise.all([document.fonts.load('700 40px M'),document.fonts.load('800 40px A')]),new Promise(r=>setTimeout(r,1500))])}catch{}
   if(!E.start()){document.documentElement.classList.add('nogl');mark2.press();return}
-  const jobs=[hero,benchScene,pipeline,()=>lane(1,false),()=>lane(2,true),families,()=>{acts=codeScenes($('#acts'),n=>step(n));acts.show(famAt)},...$$('.tray').map(c=>()=>tray(c)),finale];
+  const jobs=[hero,benchScene,pipeline,()=>lane(1,false),()=>lane(2,true),families,()=>{acts=codeScenes($('#acts'),n=>step(n));acts.show(famAt)},...$$('.tray').map(c=>()=>tray(c))];
   $('#replay').onclick=()=>lanes.forEach(a=>a.replay());
   for(const job of jobs){job();E.prepare();await new Promise(r=>setTimeout(r,16))}mark2.press()}
 
@@ -163,14 +167,5 @@ function tray(cv){
   function drop(){for(const k of K){k.y=2.6+Math.random()*.6;k.vy=0;k.d=k.i*.028;k.r=(Math.random()-.5)*3;k.vr=0;k.rest=false;keys.at(k.i,k.x,0,k.z,0,0,0)}E.kick()}
   s.step=dt=>{s.yaw=Math.sin(s.t*.4)*.1;for(const k of K){if(k.rest||(k.d-=dt)>0)continue;k.vy-=26*dt;k.y+=k.vy*dt;if(k.y<0){k.y=0;k.vy=k.vy<-1.2?-k.vy*.34:0}spring(k,'r',0,dt,60,9);k.rest=!k.y&&!k.vy&&Math.abs(k.r)+Math.abs(k.vr)<.002;keys.at(k.i,k.x,.18+k.y,k.z,k.r,k.r*.6)}};
   cv.onclick=()=>{if(!still)drop()}}
-
-/* ---------- 7. finale: six keys to throw around ---------- */
-function finale(){
-  const narrow=innerWidth<700,z=narrow?1.05:1.6,s=E.view($('#toss'),{...(narrow?{w:7.4,h:5.6,pitch:.42,yaw:0,at:[0,1.5,0],shadow:6}:{w:13,h:5.4,pitch:.36,yaw:0,at:[0,1.6,0],shadow:8}),enter:()=>still||drop()}),w=E.world(0,narrow?[3.4,1.3]:[6.6,1.5]);E.floor(s,0);
-  const B=[...'PONTIX'].map((c,i)=>{const n=cap(c,i===5?C.acc:i%2?C.moss:C.cream,{w:z,h:z*.72,d:z,scale:1.05}),ink=i%2&&i<5?'#e6e0cb':'#1a1f18';for(let a=0;a<4;a++){const f=new E.Group(),q=E.legend(c,z*.7,z*.56,ink,1.05);q.rotation.x=-.06;q.position.z=z*.478;f.rotation.y=a*Math.PI/2;f.add(q);n.add(f)}s.scene.add(n);return E.rigid(w,n,z*.47,z*.36,z*.47)});
-  const drop=()=>B.forEach((b,i)=>{E.loose(b,true);b.position.set((i-2.5)*z*1.07,3.4+i*.75,(Math.random()-.5)*.3);b.velocity.set(0,-1,0);b.angularVelocity.set((Math.random()-.5)*.7,(Math.random()-.5)*.6,(Math.random()-.5)*.7);b.quaternion.setFromEuler(.12,(Math.random()-.5)*.25,0)});drop();
-  const hold=E.grab(s,B,{min:z*.4,bound:narrow?[2.8,.8]:[5.6,.9],tap:b=>{b.wakeUp();b.velocity.set((Math.random()-.5)*3,8.5,(Math.random()-.5)*2);b.angularVelocity.set((Math.random()-.5)*12,(Math.random()-.5)*6,(Math.random()-.5)*12)}});
-  s.step=dt=>{hold.run(w,dt);for(const b of B){if(b.position.y<-3||b.position.y>14){b.position.set(0,4,0);b.velocity.set(0,0,0)}E.follow(b)}};
-  $('#again').onclick=()=>{drop();E.settle(s,4);E.kick()};E.settle(s,4)}
 
 scenes();

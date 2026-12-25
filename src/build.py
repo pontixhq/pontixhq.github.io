@@ -10,7 +10,7 @@ fams=''.join(f'<li><button type="button" aria-pressed="false"><kbd>{c["key"]}</k
 def lane(n,t,p): return f'<div class="lane"><h3>{t}</h3><p>{p}</p><canvas id="lane{n}" aria-hidden="true"></canvas><div class="count"><span>Upgrade attempts</span><strong id="n{n}">0</strong><em id="now{n}"></em></div><ol class="log" id="log{n}"></ol></div>'
 def cmd(i,t): return f'<div class="cmd"><pre id="{i}">{t}</pre><button class="key copy" data-for="{i}" type="button">Copy</button></div>'
 import base64
-mark=open('logo-nav.svg').read();SITE='https://pontixhq.github.io/';DESC='Pontix reads your custom Odoo modules and both Odoo sources, then reports what an upgrade breaks.'
+mark=open('logo-nav.svg').read();TOY=mark.replace('class="logo" role="img" aria-label="Pontix"','id="toy" class="toy" role="button" tabindex="0" aria-label="Pontix logo. Press Enter to join its two dots."');assert TOY!=mark;SITE='https://pontixhq.github.io/';DESC='Pontix reads your custom Odoo modules and both Odoo sources, then reports what an upgrade breaks.'
 css=open('style.css').read();js=open('b.js').read().replace('</script','<\\/script')
 page=f'''<!doctype html>
 <!-- Bundles three.js (MIT, three.js authors), cannon-es (MIT, Stefan Hedman and pmndrs), and the fonts Archivo, Inter and JetBrains Mono (SIL OFL 1.1); the logo lettering is based on Varela Round (SIL OFL 1.1). -->
@@ -56,7 +56,7 @@ page=f'''<!doctype html>
 <div><h3>Check your modules</h3>{cmd('c2','pontix plan --from 18.0 --to 19.0 '+chr(92)+chr(10)+'  --core-from ~/odoo/18.0 '+chr(92)+chr(10)+'  --core-to ~/odoo/19.0 '+chr(92)+chr(10)+'  --addons ~/client/custom')}</div></div>
 <p class="fine">Add <code>--format json</code> for tools, or <code>--fail-on error</code> to fail a CI job. See the <a href="{GH}/blob/main/docs/usage.md">usage guide</a>.</p></section>
 </main>
-<div class="end"><canvas id="toss" aria-hidden="true"></canvas><button type="button" class="key small" id="again">Drop them again</button></div>
+<div class="end wrap">{TOY}<p class="fine hint">Pull a dot away and let go. Tap one and the two become one again.</p></div>
 <footer class="wrap"><p>Built by Pontix Labs. Found a wrong or missing result? <a href="{GH}/issues">Open an issue</a>, without client code or data.</p><p>Engine crates are Apache-2.0. The scanner and CLI are FSL-1.1-ALv2, source-available, and become Apache-2.0 after two years.</p><p>"Odoo" is a trademark of Odoo S.A. Pontix is not affiliated with or endorsed by Odoo S.A.</p></footer>
 <script type="application/json" id="data">{json.dumps(dict(F=F,FAM=FAM,LANE=LANE,CHIPS=CHIPS)).replace('</','<'+chr(92)+'/')}</script><script>{js}</script></body></html>'''
 open(OUT,'w').write(page)

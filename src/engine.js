@@ -78,21 +78,21 @@ export const mat=(color,o={})=>new MeshStandardMaterial({color,roughness:.5,meta
 const geos={};
 /** plastic with a fine grain, like a real keycap */
 let grain;const plastic=color=>{if(!grain){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),p=g.createImageData(128,128);for(let i=0;i<p.data.length;i+=4){p.data[i]=p.data[i+1]=p.data[i+2]=118+Math.random()*20;p.data[i+3]=255}g.putImageData(p,0,0);grain=new CanvasTexture(c);grain.wrapS=grain.wrapT=RepeatWrapping}
-  return mat(color,{roughness:.56,bumpMap:grain,bumpScale:.35})};
+  return mat(color,{roughness:.56,bumpMap:grain,bumpScale:.35,vertexColors:true})};
 /* the profile of a keycap, as parts of its shorter side: how far the walls lean in, how deep the finger dish is, how round the edges are */
 const LEAN=.095,DISH=.052,EDGE=.085,dish=(x,z,hx,hz)=>{const r=(Math.abs(x/hx)**5+Math.abs(z/hz)**5)**.2;return 1-Math.min(1,r)**2};
 /** a keycap: leaning walls, rounded edges, a dish on top, and hollow below with the stem that holds it on its switch */
 function capGeo(w,h,d){const id=[w,h,d].join();if(geos[id])return geos[id];
-  const m=Math.min(w,d),lean=LEAN*m,f=Math.min(EDGE*m,h*.3),P=[],U=[],I=[],n=6,ring=4*(n+1)+1;
-  const loop=(inset,y,k=1,r=.1*m)=>{const hx=w/2-inset,hz=d/2-inset;r=Math.min(r,hx,hz);let along=0,px,pz;for(let i=0;i<ring;i++){const c=Math.floor(i/(n+1))%4,a=((i%(n+1))/n+c)*Math.PI/2,sx=c===0||c===3?1:-1,sz=c<2?1:-1,x=(sx*(hx-r)+Math.cos(a)*r)*k,z=(sz*(hz-r)+Math.sin(a)*r)*k;if(i)along+=Math.hypot(x-px,z-pz);px=x;pz=z;P.push(x,y,z);U.push(along*1.6,(y+inset+(1-k)*m)*1.6)}return P.length/3-ring};
+  const m=Math.min(w,d),lean=LEAN*m,f=Math.min(EDGE*m,h*.3),P=[],U=[],I=[],S=[],n=6,ring=4*(n+1)+1;
+  const shade=v=>{for(let i=0;i<ring;i++)S.push(v,v,v)},loop=(inset,y,k=1,r=.1*m,light=1)=>{shade(light);const hx=w/2-inset,hz=d/2-inset;r=Math.min(r,hx,hz);let along=0,px,pz;for(let i=0;i<ring;i++){const c=Math.floor(i/(n+1))%4,a=((i%(n+1))/n+c)*Math.PI/2,sx=c===0||c===3?1:-1,sz=c<2?1:-1,x=(sx*(hx-r)+Math.cos(a)*r)*k,z=(sz*(hz-r)+Math.sin(a)*r)*k;if(i)along+=Math.hypot(x-px,z-pz);px=x;pz=z;P.push(x,y,z);U.push(along*1.6,(y+inset+(1-k)*m)*1.6)}return P.length/3-ring};
   const join=(a,b)=>{for(let i=0;i<ring-1;i++)I.push(a+i,b+i,a+i+1,a+i+1,b+i,b+i+1)},chain=(...R)=>{for(let i=1;i<R.length;i++)join(R[i-1],R[i])};
-  const wall=[];for(let i=0;i<=5;i++){const u=i/5;wall.push(loop(lean*(u*.8+u*u*.2),-h/2+u*(h-f),1,lerp(.1,.17,u)*m))}
+  const wall=[];for(let i=0;i<=5;i++){const u=i/5;wall.push(loop(lean*(u*.8+u*u*.2),-h/2+u*(h-f),1,lerp(.1,.17,u)*m,.8+.2*Math.min(1,u*2.5)))}
   for(let i=1;i<=5;i++){const a=i/5*Math.PI/2;wall.push(loop(lean+f*(1-Math.cos(a)),h/2-f+f*Math.sin(a),1,.17*m))}
   for(let i=5;i>=0;i--){const k=i/6+.001;wall.push(loop(lean+f,h/2-DISH*m*(1-k*k),k,.17*m))}chain(...wall);
-  const t=.085*m,roof=-h/2+h*.6;chain(loop(t,-h/2),loop(0,-h/2));                                              // the lip
-  chain(loop(t+lean*.6,roof),loop(t,-h/2));chain(loop(t+lean*.6,roof,.001),loop(t+lean*.6,roof));               // the hollow
-  const post=(r,y)=>{for(let i=0;i<ring;i++){const a=i/(ring-1)*Math.PI*2;P.push(Math.cos(a)*r,y,Math.sin(a)*r);U.push(i/ring,y)}return P.length/3-ring},r=.17*m;chain(post(r,roof),post(r,-h/2+h*.1));chain(post(r,-h/2+h*.1),post(.001,-h/2+h*.1));
-  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(P,3));g.setAttribute('uv',new Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+  const t=.085*m,roof=-h/2+h*.6;chain(loop(t,-h/2,1,.1*m,.85),loop(0,-h/2,1,.1*m,.85));                                              // the lip
+  chain(loop(t+lean*.6,roof,1,.1*m,.16),loop(t+lean*.35,lerp(-h/2,roof,.5),1,.1*m,.3),loop(t,-h/2,1,.1*m,.6));chain(loop(t+lean*.6,roof,.001,.1*m,.2),loop(t+lean*.6,roof,1,.1*m,.16));               // the hollow
+  const post=(r,y,light)=>{shade(light);for(let i=0;i<ring;i++){const a=i/(ring-1)*Math.PI*2;P.push(Math.cos(a)*r,y,Math.sin(a)*r);U.push(i/ring,y)}return P.length/3-ring},r=.17*m;low=-h/2+h*.08;chain(post(r,low,.72),post(r,roof,.2));chain(post(r*.56,low,.95),post(r,low,.95));chain(post(.001,low,.08),post(r*.56,low,.12));
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(P,3));g.setAttribute('uv',new Float32BufferAttribute(U,2));g.setAttribute('color',new Float32BufferAttribute(S,3));g.setIndex(I);g.computeVertexNormals();
   // the first and last point of a ring are the same place: give them one normal, or a seam shows
   const N=g.attributes.normal;for(let o=0;o<P.length/3;o+=ring){const a=new Vector3().fromBufferAttribute(N,o).add(new Vector3().fromBufferAttribute(N,o+ring-1)).normalize();N.setXYZ(o,a.x,a.y,a.z);N.setXYZ(o+ring-1,a.x,a.y,a.z)}
   return geos[id]=g}

@@ -148,7 +148,7 @@ function pipeline(){
 
 /* ---------- 4. two lanes: the same four errors, met one by one or listed first ---------- */
 const lanes=[];
-function lane(id,scan){let a;const s=E.view($('#lane'+id),{w:11.7,h:5,pitch:.68,yaw:-.2,at:[0,.35,.3],shadow:6.5,enter:()=>a.start()});
+function lane(id,scan){let a;const s=E.view($('#lane'+id),{w:11.7,h:5,pitch:innerWidth<700?.9:.68,yaw:innerWidth<700?-.12:-.2,at:[0,.35,innerWidth<700?.75:.3],shadow:6.5,enter:()=>a.start()});
   a=buildLane(s,{scan,errors:LANE,log:$('#log'+id),num:$('#n'+id),now:$('#now'+id)});lanes.push(a)}
 
 /* ---------- 5. eight keys, one per code family ---------- */

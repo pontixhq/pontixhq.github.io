@@ -18,6 +18,10 @@ home.addEventListener('click',e=>{e.preventDefault();if(!mark2.busy)mark2.press(
 /* the big flat name at the end: also without WebGL, and a still picture when the visitor asked for less motion */
 if(!still)toy($('#toy'));
 
+/* the menu on a phone closes once you chose, tapped elsewhere or pressed Escape */
+const menu=$('nav .menu');document.addEventListener('click',e=>{if(menu.open&&(e.target.closest('.menu a')||!menu.contains(e.target)))menu.open=false});
+menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;menu.firstElementChild.focus()}});
+
 /* copy buttons work even without WebGL */
 $$('.copy').forEach(b=>b.onclick=async()=>{const n=$('#'+b.dataset.for);let t='Copied';try{await navigator.clipboard.writeText(n.textContent)}catch{getSelection().selectAllChildren(n);t='Selected'}b.textContent=t;b.classList.add('done');setTimeout(()=>{b.textContent='Copy';b.classList.remove('done')},1600)});
 

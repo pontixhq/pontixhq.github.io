@@ -20,7 +20,7 @@ page=f'''<!doctype html>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Pontix"><meta property="og:url" content="{SITE}"><meta property="og:title" content="Pontix: see what breaks before you upgrade"><meta property="og:description" content="{DESC}"><meta property="og:image" content="{SITE}og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Keys jumping out of a board marked 19.0"><meta name="twitter:card" content="summary_large_image">
 <style>{fonts}{open('A.css').read()}{css}</style></head><body>
 <a class="skip" href="#main">Skip to content</a>
-<nav aria-label="Main"><div class="wrap"><a class="home" href="#main">{mark}</a><a class="hide" href="#findings">Findings</a><a class="hide" href="#trust">Validation</a><a href="docs/">Docs</a><span class="sp"></span><a class="hide" href="{GH}">GitHub</a><a class="key main small" href="#start">Install</a></div></nav>
+<nav aria-label="Main"><div class="wrap"><a class="home" href="#main">{mark}</a><a class="hide" href="#findings">Findings</a><a class="hide" href="#trust">Validation</a><a class="docs" href="docs/">Docs</a><span class="sp"></span><a class="hide" href="{GH}">GitHub</a><a class="key main small hide" href="#start">Install</a><details class="menu"><summary>Menu</summary><div><a href="#findings">Findings</a><a href="#how">How it works</a><a href="#codes">PTX codes</a><a href="#trust">Validation</a><a href="#start">Install</a><a href="{GH}">GitHub</a></div></details></div></nav>
 <main id="main">
 <div class="hero wrap"><div class="say">
 <h1>see what breaks before you upgrade.</h1>

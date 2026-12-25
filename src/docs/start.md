@@ -2,6 +2,8 @@
 
 From nothing to your first report. You need a terminal, [Git](https://git-scm.com), and about 3 GB of disk space for two Odoo versions.
 
+Pick your terminal once: every command on these pages follows your choice.
+
 Pontix only reads files. It does not run your modules, touch a database or use the network.
 
 ## 1. Install Rust

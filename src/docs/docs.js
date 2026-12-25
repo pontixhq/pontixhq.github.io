@@ -1,3 +1,4 @@
+import {pager} from '../pager.js';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const recall=k=>{try{return localStorage.getItem(k)}catch{return null}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 
@@ -32,3 +33,5 @@ addEventListener('hashchange',open);open();
 const menu=$('.menu'),narrow=matchMedia('(max-width:860px)'),fit=()=>menu.open=!narrow.matches;fit();narrow.addEventListener('change',fit);menu.addEventListener('click',e=>{if(narrow.matches&&e.target.closest('a'))menu.open=false});
 const links=new Map($$('.menu ul ul a').map(a=>[decodeURIComponent(a.hash.slice(1)),a])),heads=$$('main h2[id],main .more[id]').filter(h=>links.has(h.id));
 const spy=new IntersectionObserver(()=>{const h=heads.filter(h=>h.getBoundingClientRect().top<200).pop();links.forEach((a,id)=>a.classList.toggle('on',id===h?.id))},{rootMargin:'-190px 0px 0px 0px'});heads.forEach(h=>spy.observe(h));
+
+const step=$('.step');if(step&&!matchMedia('(prefers-reduced-motion:reduce)').matches)pager(step);

@@ -119,14 +119,14 @@ def body(name,depth,own):
 LOGO=open('logo-nav.svg').read();ICON=open('icon.svg').read()
 import base64
 icon='data:image/svg+xml;base64,'+base64.b64encode(ICON.encode()).decode()
-css=open('docs/docs.css').read();js=open('docs/docs.js').read()
+css=open('docs/docs.css').read();js=open('docs.b.js').read()   # bundled by `npm run docs`
 V=hashlib.sha256((css+js).encode()).hexdigest()[:8]
 for i,(path,name,title,desc) in enumerate(PAGES):
     depth=1 if path else 0;up='../'*depth;main=body(name,depth,path)
     heads=re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',main) if name!='codes' else [(a,re.sub('<kbd>.*?</kbd>','',b)) for a,b in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>',main)]
     toc=''.join(f'<li><a href="#{a}">{re.sub("<[^>]+>","",b)}</a></li>' for a,b in heads)
     side=''.join(f'<li><a href="{up}{p or "./" if not depth else p}"{" aria-current=page" if p==path else ""}>{t}</a>{f"<ul>{toc}</ul>" if p==path else ""}</li>' for p,_,t,_ in PAGES)
-    nxt=''.join(f'<a href="{up}{PAGES[j][0] or ("./" if not depth else "")}" class="{c}"><span>{w}</span><b>{PAGES[j][2]}</b></a>' for j,c,w in((i-1,'prev','Previous'),(i+1,'next','Next')) if 0<=j<len(PAGES))
+    nxt=''.join(f'<a href="{up}{PAGES[j][0] or ("./" if not depth else "")}" class="{c}" rel="{c}"><i aria-hidden="true"></i><span>{w}</span><b>{PAGES[j][2]}</b></a>' for j,c,w in((i-1,'prev','Previous'),(i+1,'next','Next')) if 0<=j<len(PAGES))
     page=f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10130f">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">

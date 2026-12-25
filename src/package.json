@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "esbuild main.js --bundle --minify --target=safari15 --outfile=b.js && (python3 build.py || python build.py)",
-    "docs": "python3 docs.py || python docs.py"
+    "docs": "esbuild docs/docs.js --bundle --minify --target=safari15 --outfile=docs.b.js && (python3 docs.py || python docs.py)"
   },
   "dependencies": {
     "cannon-es": "0.20.0",

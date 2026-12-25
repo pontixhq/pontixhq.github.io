@@ -23,6 +23,13 @@ export{N1,N2,R1,R2,M,C1,D,DM,SNAP,Y};
 export const f=v=>v.toFixed(2);
 /** how far the S bend lifts the point at x, and its slope there */
 export function lift(x,d,bend){const a=AMP*bend*sm(d,0,D*.9),u=cl((x-M-(MID-M)*d/D)/SPAN,-1,1);return[-a*sin(u*PI/2),abs(u)<1?-a*cos(u*PI/2)*PI/2/SPAN:0]}
+/** where the logo's own axis lies when its dots sit at p and q, drawn at scale S: the distance along it (less what the S bend adds),
+    and the transform. Dots on top of each other keep the last angle, `turn`. */
+export function axis(p,q,S,turn=0,bend=1){
+  const s=hypot(q.x-p.x,q.y-p.y),c1=d=>M-d*(M-C1)/D,ends=d=>{const a=c1(d);return[a,lift(a,d,bend)[0],lift(a+d,d,bend)[0]]};let d=s/S;
+  for(let i=0;i<4;i++){const[,y1,y2]=ends(d);d=sqrt(max(0,s*s/S/S-(y2-y1)**2))}
+  const[a,y1,y2]=ends(d);if(s>3)turn=Math.atan2(q.y-p.y,q.x-p.x)-Math.atan2(y2-y1,max(d,.01));
+  return{d,turn,t:`translate(${f(p.x)} ${f(p.y)}) rotate(${f(turn*180/PI)}) scale(${S}) translate(${f(-a)} ${f(-Y-y1)})`}}
 /** draws the two dots of an svg logo, as one drop or as two */
 export function mark(svg,id){
   const A=svg.querySelector('.a'),B=svg.querySelector('.b'),rest=[A.getAttribute('d'),B.getAttribute('d')],NS=svg.namespaceURI;

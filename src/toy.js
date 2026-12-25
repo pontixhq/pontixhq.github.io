@@ -1,25 +1,19 @@
 /* The flat name at the end of the page. Both dots and all six letters are on springs: pull one, let go, watch the rest follow.
    The dots join as soon as their tips touch, and break apart again at the same distance as the logo in the header. */
-import {mark,lift,f,N1,N2,R1,R2,M,C1,D,DM,SNAP,Y} from './logo.js';
-const {hypot,atan2,cos,sin,exp,min,max,abs,PI}=Math,cl=(v,a,b)=>max(a,min(b,v)),REACH=N1.L+N2.L;
+import {mark,axis,lift,f,N1,N2,R1,R2,C1,D,DM,SNAP,Y} from './logo.js';
+const {hypot,min,max,abs,PI}=Math,cl=(v,a,b)=>max(a,min(b,v)),REACH=N1.L+N2.L;
 export function toy(svg){
   const m=mark(svg,'pontix-toy'),paths=[...svg.querySelectorAll('.w path')],small=matchMedia('(max-width:700px)');
   const L=paths.map(p=>{const b=p.getBBox();return{p,hx:b.x+b.width/2,hy:b.y+b.height/2,w:b.width/2,h:b.height/2,x:0,y:0,a:0,vx:0,vy:0,va:0}});
   const P=[R1,R2].map(r=>({r,x:0,y:0,vx:0,vy:0,hx:0,hy:0}));
   let S=1,joined=false,merge=0,loose=0,tail=1,vt=0,sq=1,vs=0,turn=0,wave=9,held=null,grip=null,raf=0,last=0;
-  const c1=d=>M-d*(M-C1)/D;
   /* wide screens keep the logo on one line, phones put the dots above the name, as wide as the name */
   function layout(){
     const x0=L[0].hx-L[0].w,x1=L[5].hx+L[5].w,s=small.matches;S=s?(x1-x0)/(D+R1+R2):1;
     const ox=s?(x0+x1)/2-S*(C1+(D+R2-R1)/2):0,oy=s?-160:0;
     P.forEach((p,i)=>{const x=i?C1+D:C1;p.hx=ox+S*x;p.hy=oy+S*(Y+lift(x,D,1)[0]);p.r=S*(i?R2:R1);p.x=p.hx;p.y=p.hy;p.vx=p.vy=0});
-    svg.setAttribute('viewBox',s?`${f(x0-14)} -176 ${f(x1-x0+28)} 294`:'0 -4 572 110');joined=false;merge=0;place(D,1);m.rest()}
-  /** lay the logo's own axis over the two dots, wherever they are */
-  function place(d,bend){const a=c1(d),y1=lift(a,d,bend)[0],y2=lift(a+d,d,bend)[0],[p,q]=P;
-    if(hypot(q.x-p.x,q.y-p.y)>3)turn=atan2(q.y-p.y,q.x-p.x)-atan2(y2-y1,max(d,.01));
-    m.move(`translate(${f(p.x)} ${f(p.y)}) rotate(${f(turn*180/PI)}) scale(${S}) translate(${f(-a)} ${f(-Y-y1)})`)}
-  /** distance along that axis: the straight distance less what the S bend adds */
-  const along=()=>{const s=hypot(P[1].x-P[0].x,P[1].y-P[0].y)/S;let d=s;for(let i=0;i<4;i++){const a=c1(d),h=lift(a+d,d,1)[0]-lift(a,d,1)[0];d=Math.sqrt(max(0,s*s-h*h))}return d};
+    svg.setAttribute('viewBox',s?`${f(x0-14)} -176 ${f(x1-x0+28)} 294`:'0 -4 572 110');joined=false;merge=0;place();m.rest()}
+  const place=()=>{const a=axis(...P,S,turn);turn=a.turn;m.move(a.t);return a.d},along=()=>axis(...P,S,turn).d;
   const pull=(o,x,y,k,c,h)=>{o.vx+=(k*(x-o.x)-c*o.vx)*h;o.vy+=(k*(y-o.y)-c*o.vy)*h;o.x+=o.vx*h;o.y+=o.vy*h};
   function step(h){
     const[p,q]=P,s=hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/s,uy=(q.y-p.y)/s;let d=along();wave+=h;loose=joined&&!merge&&!P.includes(held)?loose+h:0;
@@ -47,8 +41,8 @@ export function toy(svg){
     })}
   const quiet=()=>!held&&!merge&&!joined&&wave>.5&&abs(tail-1)+abs(vt)+abs(sq-1)+abs(vs)<.02&&P.every(o=>abs(o.x-o.hx)+abs(o.y-o.hy)<.3&&hypot(o.vx,o.vy)<3)&&L.every(l=>abs(l.x)+abs(l.y)<.3&&hypot(l.vx,l.vy)<3&&abs(l.a)+abs(l.va)<.02);
   function frame(now){let dt=min(.034,(now-(last||now-16))/1000);last=now;while(dt>0){const h=min(dt,1/120);step(h);dt-=h}
-    if(quiet()){for(const o of P){o.x=o.hx;o.y=o.hy;o.vx=o.vy=0}for(const l of L){l.x=l.y=l.a=l.vx=l.vy=l.va=0;l.p.removeAttribute('transform')}place(D,1);m.rest();raf=last=0;return}
-    const d=along();m.draw(joined,d,1,tail,sq);place(d,1);
+    if(quiet()){for(const o of P){o.x=o.hx;o.y=o.hy;o.vx=o.vy=0}for(const l of L){l.x=l.y=l.a=l.vx=l.vy=l.va=0;l.p.removeAttribute('transform')}place();m.rest();raf=last=0;return}
+    m.draw(joined,place(),1,tail,sq);
     for(const l of L)l.p.setAttribute('transform',`translate(${f(l.x)} ${f(l.y)}) rotate(${f(l.a*180/PI)} ${f(l.hx)} ${f(l.hy)})`);raf=requestAnimationFrame(frame)}
   const go=()=>{raf||=requestAnimationFrame(frame)},tap=()=>{if(!merge&&!joined){merge=.46;go()}};
   const at=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());

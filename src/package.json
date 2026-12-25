@@ -2,7 +2,8 @@
   "name": "pontix-site",
   "private": true,
   "scripts": {
-    "build": "esbuild main.js --bundle --minify --target=safari15 --outfile=b.js && (python3 build.py || python build.py)"
+    "build": "esbuild main.js --bundle --minify --target=safari15 --outfile=b.js && (python3 build.py || python build.py)",
+    "docs": "python3 docs.py || python docs.py"
   },
   "dependencies": {
     "cannon-es": "0.20.0",

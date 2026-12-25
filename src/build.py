@@ -20,7 +20,7 @@ page=f'''<!doctype html>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Pontix"><meta property="og:url" content="{SITE}"><meta property="og:title" content="Pontix: see what breaks before you upgrade"><meta property="og:description" content="{DESC}"><meta property="og:image" content="{SITE}og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Keys jumping out of a board marked 19.0"><meta name="twitter:card" content="summary_large_image">
 <style>{fonts}{open('A.css').read()}{css}</style></head><body>
 <a class="skip" href="#main">Skip to content</a>
-<nav aria-label="Main"><div class="wrap"><a class="home" href="#main">{mark}</a><a class="hide" href="#findings">Findings</a><a class="hide" href="#trust">Validation</a><a class="hide" href="{GH}/blob/main/docs/usage.md">Docs</a><span class="sp"></span><a href="{GH}">GitHub</a><a class="key main small" href="#start">Install</a></div></nav>
+<nav aria-label="Main"><div class="wrap"><a class="home" href="#main">{mark}</a><a class="hide" href="#findings">Findings</a><a class="hide" href="#trust">Validation</a><a href="docs/">Docs</a><span class="sp"></span><a class="hide" href="{GH}">GitHub</a><a class="key main small" href="#start">Install</a></div></nav>
 <main id="main">
 <div class="hero wrap"><div class="say">
 <h1>see what breaks before you upgrade.</h1>
@@ -43,7 +43,7 @@ page=f'''<!doctype html>
 <p class="fine">An illustration. The four errors are real findings from <code>stock_picking_invoicing</code>, all of a kind Pontix can detect. It does not catch everything, so still test the upgrade on a copy.</p></section>
 
 <section class="wrap split rev" id="codes"><canvas id="keys" aria-hidden="true"></canvas><div><h2>every finding has a code.</h2><p class="lead">The letter tells you which part of your module to open. Tap a key to see what that code watches for.</p><ul id="fam">{fams}</ul></div>
-<div class="stage" id="stage"><div><canvas id="acts" aria-hidden="true"></canvas><ol class="steps3" id="c-steps"></ol></div><div><p class="tagline" id="c-code"></p><h3 id="c-title" tabindex="-1"></h3><p id="c-what"></p><p class="miss"><b>If you miss it</b><span id="c-miss"></span></p><ul id="c-list"></ul><p class="fine">A selection. The <a href="{GH}/blob/main/docs/usage.md">usage guide</a> lists every code.</p><div class="acts"><button type="button" class="key small" id="c-prev">Previous</button><button type="button" class="key small main" id="c-next">Next code</button><button type="button" class="key small back" data-to="#keys">Go back</button></div></div></div></section>
+<div class="stage" id="stage"><div><canvas id="acts" aria-hidden="true"></canvas><ol class="steps3" id="c-steps"></ol></div><div><p class="tagline" id="c-code"></p><h3 id="c-title" tabindex="-1"></h3><p id="c-what"></p><p class="miss"><b>If you miss it</b><span id="c-miss"></span></p><ul id="c-list"></ul><p class="fine">A selection. See <a href="docs/codes/">every code and how to fix it</a>.</p><div class="acts"><button type="button" class="key small" id="c-prev">Previous</button><button type="button" class="key small main" id="c-next">Next code</button><button type="button" class="key small back" data-to="#keys">Go back</button></div></div></div></section>
 
 <section class="wrap" id="trust"><h2>how far to trust it.</h2><p class="lead">Three blind rounds on 15 randomly drawn OCA modules, 18.0 to 19.0.</p>
 <div class="two"><div class="stat"><strong>37 of 47</strong><span>required changes reported (78.7% recall). Empty sockets are the ones it missed.</span><canvas class="tray" data-on="37" data-all="47" aria-hidden="true"></canvas></div>
@@ -51,10 +51,10 @@ page=f'''<!doctype html>
 <ul class="limits"><li>One person wrote the answer keys and judged the results, and that person builds Pontix. The sample is small and has no client modules.</li><li>Pontix reads source code. It does not run Odoo's upgrade scripts or prove how your data will migrate.</li><li>No finding does not mean the upgrade is safe. Test on a copy of your database.</li></ul>
 <p class="fine">Method, misses and caveats are in the <a href="{GH}/blob/main/docs/validation.md">validation report</a>.</p></section>
 
-<section class="wrap" id="start"><h2>start on your own machine.</h2><p class="lead">You need <a href="https://rustup.rs">Rust</a> 1.98 or newer and the Odoo source for both versions. There are no prebuilt binaries yet.</p>
+<section class="wrap" id="start"><h2>start on your own machine.</h2><p class="lead">You need <a href="https://rustup.rs">Rust</a> 1.98 or newer and the Odoo source for both versions. There are no prebuilt binaries yet. On Windows, or new to this? The <a href="docs/">quick start</a> goes step by step.</p>
 <div class="two steps"><div><h3>Install</h3>{cmd('c1','git clone '+GH+chr(10)+'cd pontix'+chr(10)+'cargo install --path crates/pontix-cli --locked')}</div>
 <div><h3>Check your modules</h3>{cmd('c2','pontix plan --from 18.0 --to 19.0 '+chr(92)+chr(10)+'  --core-from ~/odoo/18.0 '+chr(92)+chr(10)+'  --core-to ~/odoo/19.0 '+chr(92)+chr(10)+'  --addons ~/client/custom')}</div></div>
-<p class="fine">Add <code>--format json</code> for tools, or <code>--fail-on error</code> to fail a CI job. See the <a href="{GH}/blob/main/docs/usage.md">usage guide</a>.</p></section>
+<p class="fine">Add <code>--format json</code> for tools, or <code>--fail-on error</code> to fail a CI job.</p></section>
 </main>
 <div class="end wrap">{TOY}<p class="fine hint">Pull a dot away and let go. Tap one and the two become one again.</p></div>
 <footer class="wrap"><p>Built by Pontix Labs. Found a wrong or missing result? <a href="{GH}/issues">Open an issue</a>, without client code or data.</p><p>Engine crates are Apache-2.0. The scanner and CLI are FSL-1.1-ALv2, source-available, and become Apache-2.0 after two years.</p><p>"Odoo" is a trademark of Odoo S.A. Pontix is not affiliated with or endorsed by Odoo S.A.</p></footer>

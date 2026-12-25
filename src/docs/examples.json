@@ -1,0 +1,391 @@
+{
+ "PTX-A101": {
+  "sev": "error",
+  "msg": "odoo.models.api does not exist in 19.0 (imported).",
+  "path": "web_dialog_size/models/ir_config_parameter.py",
+  "line": 4,
+  "url": "https://github.com/OCA/web/blob/d908c9b2ba8f02b79019e1dcec7fa04eda5c063d/web_dialog_size/models/ir_config_parameter.py#L4",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-A102": {
+  "sev": "warning",
+  "msg": "odoo.osv is deprecated in 19.0 (imported): it still works, but core warns that it will go.",
+  "path": "account_fiscal_year/models/account_fiscal_year.py",
+  "line": 6,
+  "url": "https://github.com/OCA/account-financial-tools/blob/22b03375235722805d9ee5bc5332c65af19284aa/account_fiscal_year/models/account_fiscal_year.py#L6",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-A103": {
+  "sev": "warning",
+  "msg": "_search_low_value, the search method of account.asset.low_value, waits for '=', '!=' or '<>' and never for 'in'/'not in': the 19.0 ORM passes '=' as 'in' and '!=' as 'not in', and retries with the old form only after return NotImplemented, so searching on the field takes another branch or fails.",
+  "path": "account_asset_low_value/models/account_asset.py",
+  "line": 32,
+  "url": "https://github.com/OCA/account-financial-tools/blob/22b03375235722805d9ee5bc5332c65af19284aa/account_asset_low_value/models/account_asset.py#L32",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-A104": {
+  "sev": "error",
+  "msg": "19.0 no longer declares the configuration key 'demo': config['demo'] raises KeyError unless the configuration file sets it.",
+  "path": "project_key/models/project_project.py",
+  "line": 150,
+  "url": "https://github.com/OCA/project/blob/06e62ecd543166baeb0f361b70f3289adfdff871/project_key/models/project_project.py#L150",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-A105": {
+  "sev": "warning",
+  "msg": "The configuration key 'db_name' holds a list in 19.0, not text: code that reads it as text breaks or behaves differently.",
+  "path": "queue_job/jobrunner/runner.py",
+  "line": 547,
+  "url": "https://github.com/OCA/queue/blob/45bc009c6c213507a25d2ad0a26955ebd774bd43/queue_job/jobrunner/runner.py#L547",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-A106": {
+  "sev": "error",
+  "msg": "payroll.import.wizard.file is a binary field, and in 20.0 reading it gives the raw content, not base64: base64.b64decode() then fails or returns wrong data. Use the value's .content bytes.",
+  "path": "account_payroll_sheet_import/wizard/payroll_import_wizard.py",
+  "line": 173,
+  "url": "https://github.com/OCA/account-financial-tools/blob/afed3b2ebabe9687a2c7ff7627a5ae6fe33fb938/account_payroll_sheet_import/wizard/payroll_import_wizard.py#L173",
+  "sug": null,
+  "from": "19.0",
+  "to": "20.0"
+ },
+ "PTX-D904": {
+  "sev": "warning",
+  "msg": "Decimal precision 'Product Unit of Measure' does not exist in 19.0: Odoo rounds with 2 digits instead, without a warning. Record uom.decimal_product_uom, which has the same id, is named 'Product Unit' there.",
+  "path": "account_invoice_merge/models/account_move.py",
+  "line": 195,
+  "url": "https://github.com/OCA/account-invoicing/blob/4e1df29a7a853910a0faf42aaa39d5ee80c0e11c/account_invoice_merge/models/account_move.py#L195",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-D905": {
+  "sev": "warning",
+  "msg": "stock.valuation.layer.usage.stock_valuation_layer_id holds ids of stock.valuation.layer records, a model 19.0 no longer has. In any other model the same ids stand for other records or none: map them in a migration script, or check that the upgrade did.",
+  "path": "stock_valuation_layer_usage/models/stock_valuation_layer_usage.py",
+  "line": 18,
+  "url": "https://github.com/OCA/stock-logistics-workflow/blob/f8d32bd6aa2748febb8e3902bcf458e6b14a7ff6/stock_valuation_layer_usage/models/stock_valuation_layer_usage.py#L18",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-F201": {
+  "sev": "error",
+  "msg": "Field res.partner.title does not exist in 19.0 (path title in Python code, domain).",
+  "path": "partner_contact_gender/hooks.py",
+  "line": 13,
+  "url": "https://github.com/OCA/partner-contact/blob/3f135b0a73357791af679da61013b845b22a32d2/partner_contact_gender/hooks.py#L13",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-F202": {
+  "sev": "error",
+  "msg": "Field res.groups.users does not exist in 19.0 (path users in Python code, attribute).",
+  "path": "account_invoice_inter_company/models/res_company.py",
+  "line": 35,
+  "url": "https://github.com/OCA/multi-company/blob/3849c17fe26f1337ca91fb64ba453e823cece33e/account_invoice_inter_company/models/res_company.py#L35",
+  "sug": {
+   "rename_to": "res.groups.user_ids",
+   "confidence": "high"
+  },
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-F205": {
+  "sev": "warning",
+  "msg": "Core field stock.location.posx, declared again here, is gone from 19.0 core: this declaration now makes a field of its own.",
+  "path": "stock_location_position/models/stock_location.py",
+  "line": 16,
+  "url": "https://github.com/OCA/stock-logistics-warehouse/blob/2517e1866ff045d4f7756dcd7bb40275cc17c712/stock_location_position/models/stock_location.py#L16",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-F206": {
+  "sev": "warning",
+  "msg": "Field res.city.zip.city_id is declared with auto_join=, which Many2one fields no longer take in 19.0: Odoo ignores it, with a warning.",
+  "path": "base_location/models/res_city_zip.py",
+  "line": 21,
+  "url": "https://github.com/OCA/partner-contact/blob/3f135b0a73357791af679da61013b845b22a32d2/base_location/models/res_city_zip.py#L21",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-J101": {
+  "sev": "error",
+  "msg": "Web client module @payment/js/payment_form does not exist in 19.0: the module's JavaScript fails to load.",
+  "path": "payment_amazon_pay/static/src/js/payment_form.esm.js",
+  "line": 4,
+  "url": "https://github.com/OCA/account-payment/blob/2c31e31b07fc281d69ec475391e76141daf1db50/payment_amazon_pay/static/src/js/payment_form.esm.js#L4",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-J102": {
+  "sev": "error",
+  "msg": "@web/core/browser/router no longer exports stateToUrl in 19.0: the import is undefined.",
+  "path": "mail_gateway/static/src/core/common/message_model_patch.esm.js",
+  "line": 4,
+  "url": "https://github.com/OCA/social/blob/2ba7c326e44098144d6cede30c8f2f7577cd191c/mail_gateway/static/src/core/common/message_model_patch.esm.js#L4",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-J201": {
+  "sev": "error",
+  "msg": "OWL template mail.BaseRecipientsList does not exist in 19.0: the web client cannot build the templates inheriting it.",
+  "path": "web_responsive/static/src/components/chatter/base_recipients_list.xml",
+  "line": 3,
+  "url": "https://github.com/OCA/web/blob/d908c9b2ba8f02b79019e1dcec7fa04eda5c063d/web_responsive/static/src/components/chatter/base_recipients_list.xml#L3",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-J202": {
+  "sev": "error",
+  "msg": "XPath //SuggestedRecipientsList finds nothing in OWL template mail.Chatter as 19.0 has it: the web client cannot build the inheriting template.",
+  "path": "web_responsive/static/src/components/chatter/chatter.xml",
+  "line": 10,
+  "url": "https://github.com/OCA/web/blob/d908c9b2ba8f02b79019e1dcec7fa04eda5c063d/web_responsive/static/src/components/chatter/chatter.xml#L10",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-J301": {
+  "sev": "warning",
+  "msg": "The patch of PosOrder.prototype overrides add_paymentline, which PosOrder no longer has in 19.0: the patch adds it, and the web client never calls it.",
+  "path": "pos_payment_method_cashdro/static/src/js/models.esm.js",
+  "line": 19,
+  "url": "https://github.com/OCA/pos/blob/4a74c1271855026da5dbb19d24798f6649883c75/pos_payment_method_cashdro/static/src/js/models.esm.js#L19",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-J302": {
+  "sev": "error",
+  "msg": "Many2One declares static props: the 20.0 web client throws when it creates the component (Owl 3 ignores them). Declare the props with useProps() in the component instead.",
+  "path": "web_m2x_options/static/src/components/form.esm.js",
+  "line": 23,
+  "url": "https://github.com/OCA/web/blob/67f675f05737dbba60329b1b82e0d4851f199cf8/web_m2x_options/static/src/components/form.esm.js#L23",
+  "sug": null,
+  "from": "19.0",
+  "to": "20.0"
+ },
+ "PTX-J401": {
+  "sev": "error",
+  "msg": "The after entry of bundle web.assets_backend points to sale/static/src/xml/sale_product_field.xml, which 20.0 no longer has: Odoo stops building the bundle (file not found in bundle), and what loads it fails.",
+  "path": "product_contract/__manifest__.py",
+  "line": 28,
+  "url": "https://github.com/OCA/contract/blob/d989d93a17760e7e8d9743caeaedd92c524865dc/product_contract/__manifest__.py#L28",
+  "sug": null,
+  "from": "19.0",
+  "to": "20.0"
+ },
+ "PTX-J402": {
+  "sev": "warning",
+  "msg": "Bundle web.qunit_suite_tests is no longer declared in 20.0: nothing loads what the module adds to it.",
+  "path": "web_responsive/__manifest__.py",
+  "line": 60,
+  "url": "https://github.com/OCA/web/blob/67f675f05737dbba60329b1b82e0d4851f199cf8/web_responsive/__manifest__.py#L60",
+  "sug": null,
+  "from": "19.0",
+  "to": "20.0"
+ },
+ "PTX-M001": {
+  "sev": "error",
+  "msg": "Dependency web_editor cannot be installed in 19.0.",
+  "path": "base_fontawesome_web_editor/__manifest__.py",
+  "line": 1,
+  "url": "https://github.com/OCA/server-tools/blob/ff02bd7ad0941a1318098a8cdcd077f02d8c4c80/base_fontawesome_web_editor/__manifest__.py#L1",
+  "sug": {
+   "rename_to": "html_editor",
+   "confidence": "high"
+  },
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-M002": {
+  "sev": "error",
+  "msg": "Manifest version 18.0.1.0.0 is not a 19.0 version: Odoo skips the module without an error.",
+  "path": "account_asset_compute_batch/__manifest__.py",
+  "line": 6,
+  "url": "https://github.com/OCA/account-financial-tools/blob/22b03375235722805d9ee5bc5332c65af19284aa/account_asset_compute_batch/__manifest__.py#L6",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-M003": {
+  "sev": "warning",
+  "msg": "migrations/18.0.1.1.4 is for a version below 19.0: its scripts never run again.",
+  "path": "account_asset_management/migrations/18.0.1.1.4",
+  "line": null,
+  "url": "https://github.com/OCA/account-financial-tools/tree/22b03375235722805d9ee5bc5332c65af19284aa/account_asset_management/migrations/18.0.1.1.4",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-M004": {
+  "sev": "error",
+  "msg": "Class User defines model user in 19.0, not res.users.",
+  "path": "hr_employee_birthday_mail/models/res_user.py",
+  "line": 7,
+  "url": "https://github.com/OCA/hr/blob/86518aa4b52648bbb5c4a43685691ebbafbee987/hr_employee_birthday_mail/models/res_user.py#L7",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-M007": {
+  "sev": "error",
+  "msg": "Import of odoo.addons.web_editor.tools points to nothing in 19.0: addon web_editor is not there.",
+  "path": "stock_lot_image/models/stock_lot_image.py",
+  "line": 10,
+  "url": "https://github.com/OCA/stock-logistics-warehouse/blob/2517e1866ff045d4f7756dcd7bb40275cc17c712/stock_lot_image/models/stock_lot_image.py#L10",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-M101": {
+  "sev": "error",
+  "msg": "Model hr.employee.base does not exist in 19.0 (inherited).",
+  "path": "hr_appraisal_oca/models/hr_employee.py",
+  "line": 7,
+  "url": "https://github.com/OCA/hr/blob/86518aa4b52648bbb5c4a43685691ebbafbee987/hr_appraisal_oca/models/hr_employee.py#L7",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-M102": {
+  "sev": "error",
+  "msg": "Model hr.contract does not exist in 19.0 (inherited).",
+  "path": "hr_contract_document/models/hr_contract.py",
+  "line": 7,
+  "url": "https://github.com/OCA/hr/blob/86518aa4b52648bbb5c4a43685691ebbafbee987/hr_contract_document/models/hr_contract.py#L7",
+  "sug": {
+   "rename_to": "hr.version",
+   "confidence": "medium"
+  },
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-M103": {
+  "sev": "error",
+  "msg": "Model project.role, defined by this module, now also exists in 19.0 core.",
+  "path": "project_role/models/project_role.py",
+  "line": 9,
+  "url": "https://github.com/OCA/project/blob/06e62ecd543166baeb0f361b70f3289adfdff871/project_role/models/project_role.py#L9",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-M104": {
+  "sev": "warning",
+  "msg": "Class Tag sets _sql_constraints, which 19.0 no longer reads: Odoo logs a warning and sets up none of these constraints. Declare each as models.Constraint.",
+  "path": "account_move_tag/models/account_move_tag.py",
+  "line": 16,
+  "url": "https://github.com/OCA/account-invoicing/blob/4e1df29a7a853910a0faf42aaa39d5ee80c0e11c/account_move_tag/models/account_move_tag.py#L16",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-P401": {
+  "sev": "error",
+  "msg": "Overridden method mail.guest._to_store is gone from 19.0 core: super() fails.",
+  "path": "mail_gateway/models/mail_guest.py",
+  "line": 15,
+  "url": "https://github.com/OCA/social/blob/2ba7c326e44098144d6cede30c8f2f7577cd191c/mail_gateway/models/mail_guest.py#L15",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-P402": {
+  "sev": "warning",
+  "msg": "Overridden method stock.quant._apply_inventory takes (date) in 19.0 core, not ().",
+  "path": "stock_cycle_count/models/stock_quant.py",
+  "line": 11,
+  "url": "https://github.com/OCA/stock-logistics-warehouse/blob/2517e1866ff045d4f7756dcd7bb40275cc17c712/stock_cycle_count/models/stock_quant.py#L11",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-P403": {
+  "sev": "warning",
+  "msg": "Core code this override of mrp.bom.explode replaces changed in 19.0: the override may be an outdated copy.",
+  "path": "mrp_bom_attribute_match/models/mrp_bom.py",
+  "line": 169,
+  "url": "https://github.com/OCA/manufacture/blob/6189755d2f4b6c971ab695a6c2389b9c217ad7ec/mrp_bom_attribute_match/models/mrp_bom.py#L169",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-P404": {
+  "sev": "warning",
+  "msg": "Overridden method sale.order._show_cancel_wizard is gone from 19.0 core: nothing calls this override any more.",
+  "path": "sale_cancel_reason/model/sale.py",
+  "line": 19,
+  "url": "https://github.com/OCA/sale-workflow/blob/a2adf42967e85da1dd8a30c8d1ea2c0145ed7af5/sale_cancel_reason/model/sale.py#L19",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-R601": {
+  "sev": "error",
+  "msg": "Record uom.model_uom_category does not exist in 19.0 (ref=).",
+  "path": "product_usability/security/ir.model.access.csv",
+  "line": 12,
+  "url": "https://github.com/OCA/product-attribute/blob/8a9a680d17d363bbca241cac6a99f6b65bd41668/product_usability/security/ir.model.access.csv#L12",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-T802": {
+  "sev": "warning",
+  "msg": "Tests use record event.event_7 that only demo data creates: 19.0 makes databases without demo data unless run with --with-demo.",
+  "path": "website_event_altcha/tests/test_website_event_altcha.py",
+  "line": 12,
+  "url": "https://github.com/OCA/website/blob/3fce1131bb9b6055769676fdefa5f0d98ff21a70/website_event_altcha/tests/test_website_event_altcha.py#L12",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-X301": {
+  "sev": "error",
+  "msg": "XPath //form finds nothing in view website_sale.o_wsale_offcanvas as 19.0 has it.",
+  "path": "website_sale_attribute_filter_form_submit/templates/website_sale.xml",
+  "line": 26,
+  "url": "https://github.com/OCA/e-commerce/blob/e293c2cf4f098e4c7cc32ab329c0f00172b0a984/website_sale_attribute_filter_form_submit/templates/website_sale.xml#L26",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-X305": {
+  "sev": "error",
+  "msg": "<group string> is no longer allowed in a search view by the 19.0 view schema: Odoo refuses the view and the module does not install.",
+  "path": "account_banking_mandate/views/account_banking_mandate_view.xml",
+  "line": 190,
+  "url": "https://github.com/OCA/bank-payment/blob/24ba2409a0be5fc9338c2d800f04aa7846808745/account_banking_mandate/views/account_banking_mandate_view.xml#L190",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
+ "PTX-X306": {
+  "sev": "error",
+  "msg": "t-esc is no longer a QWeb directive in 20.0: Odoo logs it as unknown and renders nothing for it, without an error. Use t-out.",
+  "path": "account_banking_sepa_direct_debit/views/report_sepa_direct_debit_mandate.xml",
+  "line": 42,
+  "url": "https://github.com/OCA/bank-payment/blob/9dbb3176c180219db3b387cf154ffb949af99ede/account_banking_sepa_direct_debit/views/report_sepa_direct_debit_mandate.xml#L42",
+  "sug": null,
+  "from": "19.0",
+  "to": "20.0"
+ }
+}

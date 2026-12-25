@@ -93,7 +93,7 @@ export function logo(svg,play){
       else{let x=0,y=0;for(const n of[L[i-1],L[i+1]])if(n&&n.in<0&&n.tie<0&&l.tie<0){x+=.3*n.x;y+=.3*n.y}pull(l,x,y,l.melt?130:190,l.melt?17:9,h)}
       l.melt=cl(l.melt+(l.in>=0?3.4:-2.6)*h);l.va+=(-150*(l.a-cl(l.vx*.0006,-.5,.5))-8*l.va)*h;l.a+=l.va*h;l.wet=false;if(!play)return;
       const cx=l.hx+l.x,cy=l.hy+l.y;
-      if(l.tie>=0){const o=P[l.tie],g=hypot(cx-o.x,cy-o.y)-o.r*.7;l.neck=mix(9,1.2,cl(g/75));if(g>75){const x=(cx+o.x)/2,y=(cy+o.y)/2;splash(x,y,3,l.tie*.7,0,-40);kick(o,3,1.5);l.tie=-1}l.wet=true}
+      if(l.tie>=0){const o=P[l.tie],g=hypot(cx-o.x,cy-o.y)-o.r*.7;far=min(75,.8*(hypot(l.hx-o.hx,l.hy-o.hy)-o.r*.7));l.neck=mix(9,1.2,cl(g/far));if(g>far){const x=(cx+o.x)/2,y=(cy+o.y)/2;splash(x,y,3,l.tie*.7,0,-40);kick(o,3,1.5);l.tie=-1}l.wet=true}
       if(l.in>=0||l.melt)l.wet=true;
       if(l.in<0&&l.tie<0)P.forEach((o,j)=>{const nx=o.x-cl(o.x,cx-l.w,cx+l.w),ny=o.y-cl(o.y,cy-l.h,cy+l.h),g=hypot(nx,ny);if(g>o.r+22||l.in>=0)return;
         if(l===held||o===held){texture(l);l.wet=true;                             // touching: surface tension draws them together, then the letter melts in

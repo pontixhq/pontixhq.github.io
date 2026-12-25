@@ -4,6 +4,7 @@ import {tiles} from './tiles.js';
 import {cardScenes} from './cards.js';
 import {codeScenes} from './codes.js';
 import {lane as buildLane} from './lanes.js';
+import {reads} from './reads.js';
 const {C,cap,slab,socket,spring,clamp,lerp,still}=E;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const {F,FAM,LANE,CHIPS}=JSON.parse($('#data').textContent);
@@ -57,7 +58,7 @@ $('#c-next').onclick=()=>family((famAt+1)%FAM.length);$('#c-prev').onclick=()=>f
 async function scenes(){
   try{await Promise.race([Promise.all([document.fonts.load('700 40px M'),document.fonts.load('800 40px A')]),new Promise(r=>setTimeout(r,1500))])}catch{}
   if(!E.start()){document.documentElement.classList.add('nogl');mark2.press();return}
-  const jobs=[hero,benchScene,pipeline,...cardScenes(),()=>lane(1,false),()=>lane(2,true),families,()=>{acts=codeScenes($('#acts'),n=>step(n));acts.show(famAt)},...$$('.tray').map(c=>()=>tray(c))];
+  const jobs=[hero,benchScene,()=>reads(CHIPS,([t,x])=>{$('#chip b').textContent=t;$('#chip span').textContent=x}),...cardScenes(),()=>lane(1,false),()=>lane(2,true),families,()=>{acts=codeScenes($('#acts'),n=>step(n));acts.show(famAt)},...$$('.tray').map(c=>()=>tray(c))];
   $('#replay').onclick=()=>lanes.forEach(a=>a.replay());
   for(const job of jobs){job();E.prepare();await new Promise(r=>setTimeout(r,16))}mark2.press()}
 
@@ -122,30 +123,6 @@ function benchScene(){
     if(ph==='free')w.run(dt);mark(ph==='sit'?0:t<(i===2?2.35:3)?1:2);E.follow(b)};
   s.show(cur);E.settle(s,4)}
 
-/* ---------- 3. pipeline: Pontix as a circuit board ---------- */
-function pipeline(){
-  const s=E.view($('#pipe'),{w:8.7,h:9.5,pitch:.86,yaw:0,at:[0,0,.1],shadow:7});E.floor(s,-.6);
-  const pcb=slab(7.3,.4,8.6,'#1b2219',.12);pcb.position.y=-.2;s.scene.add(pcb);
-  for(const x of[-3.3,3.3])for(const z of[-3.95,3.95]){const h=new E.Mesh(new E.BoxGeometry(.28,.02,.28),E.mat(C.acc,{metalness:.8,roughness:.3}));h.position.set(x,.01,z);s.scene.add(h)}
-  const N=[[-2.3,-3.2,1.9,'18.0|source',C.moss],[0,-3.2,1.9,'your|modules',C.acc],[2.3,-3.2,1.9,'19.0|source',C.moss],[0,-1.45,3.4,'parsers',C.cream],[0,.05,3.4,'index',C.cream],[-1.5,1.6,1.9,'diff',C.cream],[1.5,1.6,1.9,'scan',C.cream],[1.5,3.15,1.9,'report',C.acc]].map(([x,z,wd,name,c])=>{const n=cap(name,c,{w:wd,d:.92,h:.46,scale:name.includes('|')?.6:.62});n.base=c;n.position.set(x,.25,z);s.scene.add(n);const led=new E.Mesh(new E.BoxGeometry(.1,.05,.1),E.mat('#4f6b47',{emissive:C.ok,emissiveIntensity:0}));led.position.set(x+wd/2-.14,.03,z+.6);s.scene.add(led);return{n,led,x,z,y:0,lit:0}});
-  // each trace is a list of points; pads run under the chips
-  const T=[[0,3,[[-2.3,-3.2],[-2.3,-2.3],[-1.2,-2.3],[-1.2,-1.45]]],[1,3,[[0,-3.2],[0,-1.45]]],[2,3,[[2.3,-3.2],[2.3,-2.3],[1.2,-2.3],[1.2,-1.45]]],[3,4,[[-.8,-1.45],[-.8,.05]]],[3,4,[[.8,-1.45],[.8,.05]]],[4,5,[[-1.5,.05],[-1.5,1.6]]],[4,6,[[1.5,.05],[1.5,1.6]]],[5,6,[[-1.5,1.6],[1.5,1.6]]],[6,7,[[1.5,1.6],[1.5,3.15]]]];
-  const cu=E.mat('#a8752f',{metalness:.7,roughness:.35});
-  const tr=T.map(([a,b,p],k)=>{let len=0;const seg=p.slice(1).map((q,j)=>{const o=p[j],l=Math.hypot(q[0]-o[0],q[1]-o[1]),m=new E.Mesh(new E.BoxGeometry(Math.abs(q[0]-o[0])+.07,.02,Math.abs(q[1]-o[1])+.07),cu);m.position.set((o[0]+q[0])/2,.006,(o[1]+q[1])/2);m.receiveShadow=true;s.scene.add(m);len+=l;return{o,q,l}});
-    const bit=slab(.2,.16,.2,a===1?C.acc:C.ok,.05);bit.material.emissive.set(a===1?C.acc:C.ok);bit.material.emissiveIntensity=.9;s.scene.add(bit);return{a,b,seg,len,bit,d:-.4*k,v:0}});
-  let spin=0,vs=0,drag=null,chip=-1,next=0,auto=!still;const tell=i=>{chip=i;$('#chip b').textContent=CHIPS[i][0];$('#chip span').textContent=CHIPS[i][1];N[i].vy=-4.5;N[i].lit=1.6};
-  if(still)tell(0);
-  s.step=dt=>{if(!drag){vs+=(-9*(spin-Math.sin(s.t*.4)*.12)-3.4*vs)*dt;spin+=vs*dt}s.yaw=spin;s.zoom=1-Math.abs(spin)*.3;
-    if(auto&&s.t>next){next=s.t+3.4;tell((chip+1)%N.length)}
-    N.forEach((c,i)=>{const lift=i===chip?.16:0;spring(c,'y',lift,dt,260,13);E.paint(c.n,i===chip?C.ok:c.n.base,dt,7);c.lit*=Math.exp(-dt*3);c.n.position.y=.25+c.y;c.led.material.emissiveIntensity=c.lit*3});
-    for(const p of tr){p.v=Math.min(2.6,p.v+3*dt);p.d+=p.v*dt;if(p.d>p.len){p.d=-1.1-Math.random()*.5;p.v=.6;const c=N[p.b];c.vy=(c.vy||0)-1.5;c.lit=1}
-      let r=Math.max(0,p.d);for(const g of p.seg){if(r<=g.l){p.bit.position.set(lerp(g.o[0],g.q[0],r/g.l),.1,lerp(g.o[1],g.q[1],r/g.l));break}r-=g.l}p.bit.visible=p.d>0}};
-  const cv=s.cv;
-  cv.onpointerdown=e=>{drag={x:e.clientX,m:0};cv.setPointerCapture(e.pointerId)};
-  cv.onpointermove=e=>{if(!drag)return;const d=e.clientX-drag.x;drag.x=e.clientX;drag.m+=Math.abs(d);spin=clamp(spin+d*.006,-.8,.8);vs=d*.25;if(still){s.yaw=spin;E.draw(s)}};
-  cv.onpointerup=e=>{if(drag&&drag.m<6){const L=N.map(n=>n.n.body),h=s.ray(e).intersectObjects(L)[0];if(h){auto=false;tell(L.indexOf(h.object));if(still){s.step(.3);E.draw(s)}}}drag=null};cv.onpointercancel=()=>drag=null;
-  E.settle(s,2)}
-
 /* ---------- 4. two lanes: the same four errors, met one by one or listed first ---------- */
 const lanes=[];
 function lane(id,scan){let a;const s=E.view($('#lane'+id),{w:11.7,h:5,pitch:innerWidth<700?.9:.68,yaw:innerWidth<700?-.12:-.2,at:[0,.35,innerWidth<700?.75:.3],shadow:6.5,enter:()=>a.start()});
@@ -167,12 +144,13 @@ function families(){
 /* ---------- 6. validation: a key per result, an empty socket per miss ---------- */
 function tray(cv){
   const on=+cv.dataset.on,all=+cv.dataset.all,cols=12,rw=Math.ceil(all/cols),P=.62;
-  const s=E.view(cv,{w:8.9,h:4.3,pitch:.92,yaw:0,at:[0,.1,0],shadow:5,enter:()=>{if(!still)drop()}});E.floor(s,-.36);
+  const s=E.view(cv,{w:8.9,h:4.3,pitch:.92,yaw:0,at:[0,.1,0],shadow:5,enter:()=>{if(!still)s.hot=due=true}});let due=false,sway=0;E.floor(s,-.36);
   const b=slab(cols*P+.3,.36,rw*P+.3,C.board,.1);b.position.y=-.18;s.scene.add(b);
   const pits=E.many(E.rounded(.54,.02,.54,.01,1),E.mat(C.well,{roughness:.9}),all),keys=E.many(E.capGeo(.54,.34,.54),E.mat(C.ok),on,true);s.scene.add(pits,keys);
   const K=[];for(let i=0;i<all;i++){const x=(i%cols-(cols-1)/2)*P,z=(Math.floor(i/cols)-(rw-1)/2)*P;pits.at(i,x,.006,z);if(i<on){keys.at(i,x,.18,z,0,0,still?1:0);K.push({x,z,y:0,vy:0,r:0,vr:0,d:still?0:1e9,i})}}
-  function drop(){for(const k of K){k.y=2.6+Math.random()*.6;k.vy=0;k.d=k.i*.028;k.r=(Math.random()-.5)*3;k.vr=0;k.rest=false;keys.at(k.i,k.x,0,k.z,0,0,0)}E.kick()}
-  s.step=dt=>{s.yaw=Math.sin(s.t*.4)*.1;for(const k of K){if(k.rest||(k.d-=dt)>0)continue;k.vy-=26*dt;k.y+=k.vy*dt;if(k.y<0){k.y=0;k.vy=k.vy<-1.2?-k.vy*.34:0}spring(k,'r',0,dt,60,9);k.rest=!k.y&&!k.vy&&Math.abs(k.r)+Math.abs(k.vr)<.002;keys.at(k.i,k.x,.18+k.y,k.z,k.r,k.r*.6)}};
+  function drop(){for(const k of K){k.y=2.6+Math.random()*.6;k.vy=0;k.d=k.i*(E.phone?.02:.028);k.r=(Math.random()-.5)*3;k.vr=0;k.rest=false;keys.at(k.i,k.x,0,k.z,0,0,0)}s.hot=true;due=s.idle=false;E.kick()}
+  // on a phone only one scene runs at the full frame rate: the second tray waits for its turn, and a finished one lies still
+  s.step=dt=>{const mine=!E.phone||E.isLive(s);if(due&&mine)drop();if(mine)sway+=dt;s.yaw=Math.sin(sway*.4)*.1;for(const k of K){if(k.rest||(k.d-=dt)>0)continue;k.vy-=26*dt;k.y+=k.vy*dt;if(k.y<0){k.y=0;k.vy=k.vy<-1.2?-k.vy*.34:0}spring(k,'r',0,dt,60,9);k.rest=!k.y&&!k.vy&&Math.abs(k.r)+Math.abs(k.vr)<.02;keys.at(k.i,k.x,.18+k.y,k.z,k.r,k.r*.6)}if(s.hot&&!due&&K.every(k=>k.rest)){s.hot=false;s.idle=E.phone}};
   cv.onclick=()=>{if(!still)drop()}}
 
 scenes();

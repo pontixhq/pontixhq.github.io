@@ -120,7 +120,7 @@ def body(name,depth,own):
 LOGO=open('logo-nav.svg').read();ICON=open('icon.svg').read()
 import base64
 icon='data:image/svg+xml;base64,'+base64.b64encode(ICON.encode()).decode()
-css=open('docs/docs.css').read();js=open('docs.b.js').read()   # bundled by `npm run docs`
+from hover import hover;css=hover(open('docs/docs.css').read());js=open('docs.b.js').read()   # bundled by `npm run docs`
 V=hashlib.sha256((css+js).encode()).hexdigest()[:8]
 for i,(path,name,title,desc) in enumerate(PAGES):
     depth=1 if path else 0;up='../'*depth;main=body(name,depth,path)

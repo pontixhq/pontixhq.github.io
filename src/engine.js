@@ -1,5 +1,5 @@
 // One WebGL renderer for the whole page; each scene is copied into its own 2D canvas.
-import {WebGLRenderer,Scene,PerspectiveCamera,PMREMGenerator,DirectionalLight,Mesh,MeshStandardMaterial,ShadowMaterial,PlaneGeometry,BoxGeometry,BufferGeometry,Float32BufferAttribute,RepeatWrapping,TorusGeometry,CylinderGeometry,InstancedMesh,Object3D,Group,CanvasTexture,SRGBColorSpace,NeutralToneMapping,PCFShadowMap,Raycaster,Vector2,Vector3,Quaternion,Plane,Color} from 'three';
+import {WebGLRenderer,Scene,PerspectiveCamera,PMREMGenerator,DirectionalLight,Mesh,MeshStandardMaterial,MeshBasicMaterial,ShadowMaterial,PlaneGeometry,BoxGeometry,BufferGeometry,Float32BufferAttribute,RepeatWrapping,TorusGeometry,CylinderGeometry,InstancedMesh,Object3D,Group,CanvasTexture,SRGBColorSpace,NeutralToneMapping,PCFShadowMap,Raycaster,Vector2,Vector3,Quaternion,Plane,Color} from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -54,11 +54,13 @@ function place(){const s=live,el=R.domElement,cv=s.cv,p=cv.parentElement;if(hold
 export function draw(s){if(!s.W||!s.H||!R)return;paintGL(s);if(s===live)return;copy(s);if(live)paintGL(live)}
 function makeLive(s){if(live===s)return;if(live){paintGL(live);copy(live)}live=s;place();s.g.clearRect(0,0,s.cv.width,s.cv.height)}
 
+/* `hot`: something falls here right now, so on a phone this scene gets the full frame rate first. `idle`: nothing moves, keep the last picture */
+const rank=s=>s.seen*(phone&&s.hot?20:1);export const isLive=s=>s===live;
 let raf=0,last=0,slow=0,turn=0,next=0,moved=0;addEventListener('scroll',()=>{moved=performance.now()},{passive:true});
 function tick(now){const raw=last?(now-last)/1000:.016,dt=clamp(raw,.001,.034);last=now;const on=views.filter(s=>s.on&&s.W),busy=performance.now()-moved<140;
-  if(on.length){const best=on.reduce((a,b)=>b.seen>a.seen?b:a);if(!live||!live.on||best.seen>live.seen*1.25)makeLive(best);
+  if(on.length){const best=on.reduce((a,b)=>rank(b)>rank(a)?b:a);if(!live||!live.on||rank(best)>rank(live)*1.25&&!(phone&&live.hot))makeLive(best);
     // the others take turns; on a phone they wait until the page stops moving
-    const rest=on.filter(s=>s!==live);rest.forEach(s=>s.owed=Math.min(s.owed+dt,.05));turn++;
+    const rest=on.filter(s=>s!==live&&!s.idle);rest.forEach(s=>s.owed=Math.min(s.owed+dt,.05));turn++;
     const quick=!phone&&slow<6,every=phone?3:quick?1:2;                                    // a computer that keeps up gives them more turns
     if(rest.length&&!(phone&&busy)&&turn%every===0)for(let i=quick&&rest.length>2?2:1;i--;){const s=rest[next++%rest.length];s.t+=s.owed;s.step(s.owed);s.owed=0;paintGL(s);copy(s)}
     live.t+=dt;live.step(dt);paintGL(live)}
@@ -118,6 +120,14 @@ export function click(k=1,color=STEM){const g=new Group(),box=slab(.72*k,.1,.72*
 export function socket(x,z,w=1.02,d=1.02,bare=false){const g=new Group(),pit=new Mesh(new RoundedBoxGeometry(w,.06,d,3,.03),mat(C.well,{roughness:.9})),stem=click(Math.min(w,d)*.96),lid=slab(w*.97,.3,d*.97,C.err,.08);
   pit.position.y=.005;pit.receiveShadow=true;lid.position.y=-.2;lid.visible=false;lid.material.emissive.set(C.err);lid.material.emissiveIntensity=.28;g.add(lid);if(!bare)g.add(pit,stem);g.position.set(x,0,z);g.lid=lid;g.y=-.2;g.shut=false;
   g.step=dt=>{spring(g,'y',g.shut?-.04:-.2,dt,240,17);lid.visible=g.y>-.17;lid.position.y=g.y;stem.position.y=g.sink=-Math.max(0,g.y+.2)*2;stem.visible=stem.position.y>-.3};return g}
+/** a drawn canvas lying flat */
+export function picture(c,w,d){const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());R.initTexture(t);const m=new Mesh(new PlaneGeometry(w,d),mat('#ffffff',{map:t,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;return m}
+/** a sheet of light that fades out: along 'y' downwards, along 'x' to the left; its sides are soft */
+const lights={};
+export function glow(w,h,color,way){if(!lights[way]){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),p=g.createImageData(64,64);for(let i=0;i<4096;i++){const x=(i%64+.5)/64,y=((i>>6)+.5)/64,u=way==='x'?x:1-y,v=way==='x'?y:x;p.data[i*4]=p.data[i*4+1]=p.data[i*4+2]=255;p.data[i*4+3]=255*u**1.6*Math.min(1,Math.min(v,1-v)*9)}g.putImageData(p,0,0);lights[way]=new CanvasTexture(c)}
+  return new Mesh(new PlaneGeometry(w,h),new MeshBasicMaterial({color,map:lights[way],transparent:true,depthWrite:false,side:2,toneMapped:false}))}
+/** what lies on one side of a plane; the rest is cut off */
+export const half=(x,y,z,d)=>new Plane(new Vector3(x,y,z),d);
 const dum=new Object3D();
 /** many equal parts in one draw call; at(i,x,y,z) moves one, scale 0 hides it */
 export function many(geo,material,n,cast=false){const m=new InstancedMesh(geo,material,n);m.castShadow=cast;m.receiveShadow=true;m.frustumCulled=false;m.at=(i,x,y,z,rx=0,rz=0,k=1)=>{dum.position.set(x,y,z);dum.rotation.set(rx,0,rz);dum.scale.setScalar(k);dum.updateMatrix();m.setMatrixAt(i,dum.matrix);m.instanceMatrix.needsUpdate=true};return m}

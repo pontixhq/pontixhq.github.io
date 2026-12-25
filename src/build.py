@@ -11,7 +11,7 @@ def lane(n,t,p): return f'<div class="lane"><h3>{t}</h3><p>{p}</p><canvas id="la
 def cmd(i,t): return f'<div class="cmd"><pre id="{i}">{t}</pre><button class="key copy" data-for="{i}" type="button">Copy</button></div>'
 import base64
 mark=open('logo-nav.svg').read();TOY=mark.replace('class="logo" role="img" aria-label="Pontix"','id="toy" class="toy" role="button" tabindex="0" aria-label="Pontix logo. Press Enter to join its two dots."');assert TOY!=mark;SITE='https://pontixhq.github.io/';DESC='Pontix reads your custom Odoo modules and both Odoo sources, then reports what an upgrade breaks.'
-import more;css=open('style.css').read()+open('more.css').read();js=open('b.js').read().replace('</script','<\\/script')
+from hover import hover;import more;css=hover(open('style.css').read()+open('more.css').read());js=open('b.js').read().replace('</script','<\\/script')
 page=f'''<!doctype html>
 <!-- Bundles three.js (MIT, three.js authors), cannon-es (MIT, Stefan Hedman and pmndrs), and the fonts Archivo, Inter and JetBrains Mono (SIL OFL 1.1); the logo lettering is based on Varela Round (SIL OFL 1.1). -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10130f">
@@ -40,7 +40,7 @@ page=f'''<!doctype html>
 {more.REPORT}
 
 <section class="wrap split" id="how"><div><h2>it reads. it never runs.</h2><p class="lead">Pontix parses Python, XML views, CSV, JavaScript and OWL templates from three folders on your disk. It indexes both Odoo versions, compares them, and checks your modules against the difference.</p><p class="lead">Your code is not executed and nothing is downloaded or sent.</p></div>
-<div><canvas id="pipe" role="img" aria-label="Pontix pipeline: both Odoo sources and your modules are parsed and indexed, the two versions are diffed, your modules are scanned and a report comes out."></canvas><p id="chip" aria-live="off"><b></b><span></span></p><p class="fine">Tap a chip to read what it does. Drag the board to turn it.</p></div></section>
+<div><canvas id="pipe" role="img" aria-label="Pontix pipeline: both Odoo sources and your modules are parsed and indexed, the two versions are diffed, your modules are scanned and a report comes out."></canvas><p id="chip" aria-live="off"><b></b><span></span></p><p class="fine">Tap a part to read what it does. Drag the board to turn it.</p></div></section>
 
 {more.WHY}
 

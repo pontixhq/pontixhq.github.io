@@ -53,12 +53,13 @@ function place(){const s=live,el=R.domElement,cv=s.cv,p=cv.parentElement;if(hold
 export function draw(s){if(!s.W||!s.H||!R)return;paintGL(s);if(s===live)return;copy(s);if(live)paintGL(live)}
 function makeLive(s){if(live===s)return;if(live){paintGL(live);copy(live)}live=s;place();s.g.clearRect(0,0,s.cv.width,s.cv.height)}
 
-let raf=0,last=0,slow=0,turn=0,moved=0;addEventListener('scroll',()=>{moved=performance.now()},{passive:true});
+let raf=0,last=0,slow=0,turn=0,next=0,moved=0;addEventListener('scroll',()=>{moved=performance.now()},{passive:true});
 function tick(now){const raw=last?(now-last)/1000:.016,dt=clamp(raw,.001,.034);last=now;const on=views.filter(s=>s.on&&s.W),busy=performance.now()-moved<140;
   if(on.length){const best=on.reduce((a,b)=>b.seen>a.seen?b:a);if(!live||!live.on||best.seen>live.seen*1.25)makeLive(best);
     // the others take turns; on a phone they wait until the page stops moving
     const rest=on.filter(s=>s!==live);rest.forEach(s=>s.owed=Math.min(s.owed+dt,.05));turn++;
-    if(rest.length&&(phone?!busy&&turn%3===0:turn%2===0)){const s=rest[(turn/(phone?3:2)|0)%rest.length];s.t+=s.owed;s.step(s.owed);s.owed=0;paintGL(s);copy(s)}
+    const quick=!phone&&slow<6,every=phone?3:quick?1:2;                                    // a computer that keeps up gives them more turns
+    if(rest.length&&!(phone&&busy)&&turn%every===0)for(let i=quick&&rest.length>2?2:1;i--;){const s=rest[next++%rest.length];s.t+=s.owed;s.step(s.owed);s.owed=0;paintGL(s);copy(s)}
     live.t+=dt;live.step(dt);paintGL(live)}
   // weak GPU: after a run of slow frames draw fewer pixels, but only while the page is at rest
   if(raw<.5)slow=raw>.027?slow+1:Math.max(0,slow-1);if(slow>50&&!busy&&dens>FLOOR){dens=Math.max(FLOOR,dens*.85);slow=0;resize()}

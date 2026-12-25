@@ -1,6 +1,7 @@
 import * as E from './engine.js';
 import {logo} from './logo.js';
 import {tiles} from './tiles.js';
+import {cardScenes} from './cards.js';
 import {codeScenes} from './codes.js';
 import {lane as buildLane} from './lanes.js';
 const {C,cap,slab,socket,spring,clamp,lerp,still}=E;
@@ -56,7 +57,7 @@ $('#c-next').onclick=()=>family((famAt+1)%FAM.length);$('#c-prev').onclick=()=>f
 async function scenes(){
   try{await Promise.race([Promise.all([document.fonts.load('700 40px M'),document.fonts.load('800 40px A')]),new Promise(r=>setTimeout(r,1500))])}catch{}
   if(!E.start()){document.documentElement.classList.add('nogl');mark2.press();return}
-  const jobs=[hero,benchScene,pipeline,()=>lane(1,false),()=>lane(2,true),families,()=>{acts=codeScenes($('#acts'),n=>step(n));acts.show(famAt)},...$$('.tray').map(c=>()=>tray(c))];
+  const jobs=[hero,benchScene,pipeline,...cardScenes(),()=>lane(1,false),()=>lane(2,true),families,()=>{acts=codeScenes($('#acts'),n=>step(n));acts.show(famAt)},...$$('.tray').map(c=>()=>tray(c))];
   $('#replay').onclick=()=>lanes.forEach(a=>a.replay());
   for(const job of jobs){job();E.prepare();await new Promise(r=>setTimeout(r,16))}mark2.press()}
 

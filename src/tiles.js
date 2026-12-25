@@ -1,4 +1,5 @@
 /* Everything on the landing page that moves without WebGL: menus, the report panel, the cards and the wire between the four moments. */
+import {kept,renamed,wire} from './drops.js';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 export function tiles(still){
   /* menus: a click always works, a mouse may also just point */
@@ -24,13 +25,4 @@ export function tiles(still){
   const live=new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.2});
   cards.forEach(c=>{drop.observe(c);live.observe(c)});$$('.belt').forEach(b=>live.observe(b));
 
-  /* the wire: a drop runs along it as you scroll, stretched by its speed, and each moment lights up when it arrives */
-  const track=$('.track'),drip=$('.drip'),stops=$$('.track li:not(.drip)');let raf=0,at=0,v=0,last=0,seen=false;
-  const goal=()=>{const r=track.getBoundingClientRect(),h=innerHeight;return Math.min(1,Math.max(0,(h*.72-r.top)/(Math.max(r.height,h*.45))))};
-  const run=now=>{const dt=Math.min(.034,(now-(last||now-16))/1000);last=now;const g=goal();v+=(90*(g-at)-17*v)*dt;at+=v*dt;
-    const wide=matchMedia('(min-width:940px)').matches,b=track.getBoundingClientRect(),p=stops.map(s=>{const r=s.getBoundingClientRect();return wide?r.left-b.left:r.top-b.top}),end=wide?b.width-14:p[3]+20,x=at*end,s=Math.min(1.1,Math.abs(v)*1.4);
-    drip.style.transform=wide?`translate(${x}px,0) scale(${1+s},${1/(1+s*.6)})`:`translate(0,${x}px) scale(${1/(1+s*.6)},${1+s})`;track.style.setProperty('--at',x+'px');
-    stops.forEach((s,i)=>s.classList.toggle('on',x>=p[i]-2));
-    if(seen&&(Math.abs(g-at)>.0005||Math.abs(v)>.001))raf=requestAnimationFrame(run);else raf=last=0};
-  const kick=()=>{if(!raf&&seen)raf=requestAnimationFrame(run)};track.classList.add('moving');
-  new IntersectionObserver(([e])=>{seen=e.isIntersecting;kick()}).observe(track);addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick)}
+  kept($('[data-scene=kept]'));renamed($('[data-scene=renamed]'));wire($('.track'),$$('.track li'))}

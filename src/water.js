@@ -15,8 +15,8 @@ const CREAM=[238,236,223],AMBER=[232,162,78],N=16,paint=(m,a=255)=>(a<<24)|(mix(
     The shape is smooth, so it is worked out about once per css px, or every second one
     when everything on it is big, and read off in between. Only blocks near `boxes` are looked at. */
 export function surface(cv){const cx=cv.getContext('2d');let dpr=1,Q=1,n=17,F,M,img,px,cols,rows,used=[],due;
-  return{cx,size(w,h,big){dpr=min(big?2:3,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-    Q=big?dpr>1.4?4:2:w*h<2e4?1:dpr>2.4?4:dpr>1.4?2:1;n=N/Q+1;F=new Float32Array(n*n);M=new Float32Array(n*n);img=cx.createImageData(cv.width,cv.height);px=new Uint32Array(img.data.buffer);cols=Math.ceil(cv.width/N);rows=Math.ceil(cv.height/N);due=new Uint8Array(cols*rows);used=[]},
+  return{cx,size(w,h,mode){const big=mode===true;dpr=min(big?2:3,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    Q=big?dpr>1.4?4:2:mode==='fine'?dpr>1.4?2:1:w*h<2e4?1:dpr>2.4?4:dpr>1.4?2:1;n=N/Q+1;F=new Float32Array(n*n);M=new Float32Array(n*n);img=cx.createImageData(cv.width,cv.height);px=new Uint32Array(img.data.buffer);cols=Math.ceil(cv.width/N);rows=Math.ceil(cv.height/N);due=new Uint8Array(cols*rows);used=[]},
   draw(field,tone,boxes){const w=img.width,h=img.height,far=N*.75/dpr+2,deep=N*.82/dpr+1;let l=1e9,t=1e9,r=0,b=0;
     const touch=(X,Y)=>{l=min(l,X);t=min(t,Y);r=max(r,X+N);b=max(b,Y+N)};
     for(const o of used){const X=o%cols*N,Y=(o/cols|0)*N;touch(X,Y);for(let y=Y;y<min(h,Y+N);y++)px.fill(0,y*w+X,y*w+min(w,X+N))}
@@ -36,9 +36,12 @@ export function surface(cv){const cx=cv.getContext('2d');let dpr=1,Q=1,n=17,F,M,
     if(r)cx.putImageData(img,0,0,l,t,r-l,b-t);cx.setTransform(dpr,0,0,dpr,0,0)}}}
 /** The distance to the outline of a path, sampled `z` times per unit within `pad` of its box: exact Euclidean distances, with the
     half-covered pixels at the edge used to place it between two pixels. */
-export function outline(d,x,y,w,h,z=3,pad=8){
+export const outline=(d,x,y,w,h)=>distances(x,y,w,h,3,8,g=>g.fill(new Path2D(d)));
+/** the same for a line of text: it starts at x = 0 and its x-height is centred on y = 0 */
+export function written(text,font,size){const m=document.createElement('canvas').getContext('2d');m.font=font;const w=m.measureText(text).width;return Object.assign(distances(0,-size,w,size*2,3,6,g=>{g.font=font;g.fillText(text,0,size*.27)}),{w})}
+function distances(x,y,w,h,z,pad,ink){
   const W=Math.ceil((w+2*pad)*z),H=Math.ceil((h+2*pad)*z),c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=W;c.height=H;
-  g.setTransform(z,0,0,z,(pad-x)*z,(pad-y)*z);g.fill(new Path2D(d));const A=g.getImageData(0,0,W,H).data,out=new Float32Array(W*H),inn=new Float32Array(W*H);let area=0;
+  g.setTransform(z,0,0,z,(pad-x)*z,(pad-y)*z);ink(g);const A=g.getImageData(0,0,W,H).data,out=new Float32Array(W*H),inn=new Float32Array(W*H);let area=0;
   for(let i=0;i<W*H;i++){const a=A[i*4+3]/255;area+=a;out[i]=a===1?0:a===0?1e9:max(0,.5-a)**2;inn[i]=a===1?1e9:a===0?0:max(0,a-.5)**2}
   const S=max(W,H),f=new Float64Array(S),v=new Int32Array(S),e=new Float64Array(S+1);
   const line=(G,o,s,n)=>{let k=0;for(let q=0;q<n;q++)f[q]=G[o+q*s];v[0]=0;e[0]=-1e20;e[1]=1e20;

@@ -56,7 +56,7 @@ page=f'''<!doctype html>
 <div><h3>Check your modules</h3>{cmd('c2','pontix plan --from 18.0 --to 19.0 '+chr(92)+chr(10)+'  --core-from ~/odoo/18.0 '+chr(92)+chr(10)+'  --core-to ~/odoo/19.0 '+chr(92)+chr(10)+'  --addons ~/client/custom')}</div></div>
 <p class="fine">Add <code>--format json</code> for tools, or <code>--fail-on error</code> to fail a CI job.</p></section>
 </main>
-<div class="end wrap">{TOY}<p class="fine hint">Pull a dot away and let go. Tap one and the two become one again.</p></div>
+<div class="end wrap">{TOY}<p class="fine hint">Drag a letter into a dot and it melts in. Let go and it comes back. Tap a dot and the two become one.</p></div>
 <footer class="wrap"><p>Built by Pontix Labs. Found a wrong or missing result? <a href="{GH}/issues">Open an issue</a>, without client code or data.</p><p>Engine crates are Apache-2.0. The scanner and CLI are FSL-1.1-ALv2, source-available, and become Apache-2.0 after two years.</p><p>"Odoo" is a trademark of Odoo S.A. Pontix is not affiliated with or endorsed by Odoo S.A.</p></footer>
 <script type="application/json" id="data">{json.dumps(dict(F=F,FAM=FAM,LANE=LANE,CHIPS=CHIPS)).replace('</','<'+chr(92)+'/')}</script><script>{js}</script></body></html>'''
 open(OUT,'w').write(page)

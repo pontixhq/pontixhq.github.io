@@ -1,6 +1,5 @@
 import * as E from './engine.js';
 import {logo} from './logo.js';
-import {toy} from './toy.js';
 import {codeScenes} from './codes.js';
 import {lane as buildLane} from './lanes.js';
 const {C,cap,slab,socket,spring,clamp,lerp,still}=E;
@@ -10,13 +9,13 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.t
 const later=(ms,f)=>setTimeout(f,still?0:ms);
 
 /* the logo: hold it and the two dots stay one, let go and they split */
-const home=$('.home'),mark2=logo($('.logo'),still);
+const home=$('.home'),mark2=still?{press(){},release(){}}:logo($('.logo'));
 home.addEventListener('pointerdown',()=>{mark2.press(true);addEventListener('pointerup',mark2.release,{once:true});addEventListener('pointercancel',mark2.release,{once:true})});
 home.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!mark2.busy)mark2.press()});home.addEventListener('contextmenu',e=>{if(E.phone)e.preventDefault()});
 home.addEventListener('click',e=>{e.preventDefault();if(!mark2.busy)mark2.press();scrollTo({top:0,behavior:still?'auto':'smooth'})});
 
 /* the big flat name at the end: also without WebGL, and a still picture when the visitor asked for less motion */
-if(!still)toy($('#toy'));
+if(!still)logo($('#toy'),true);
 
 /* the menu on a phone closes once you chose, tapped elsewhere or pressed Escape */
 const menu=$('nav .menu');document.addEventListener('click',e=>{if(menu.open&&(e.target.closest('.menu a')||!menu.contains(e.target)))menu.open=false});

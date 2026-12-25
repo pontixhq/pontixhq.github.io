@@ -1,62 +1,124 @@
-/* The Pontix mark in motion: one drop is pulled apart until its neck breaks, then both halves recoil and settle.
-   Same measures as the still logo (39 and 29 wide dots, 3.3 strand, 10 gap). Every frame is one closed outline per dot. */
-const R1=39,R2=29,W=3.3,TH=1.55,GAP=10,AMP=14,SPAN=78,Y=50;
-const {sqrt,exp,log,sin,cos,PI,min,max,hypot,abs}=Math,cl=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=(t,a=0,b=1)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)};
-const neck=r=>{const p=TH*r,X=sqrt((r+p)**2-(W+p)**2);return{r,p,X,q:W+p,cut:r*X/(r+p),L:X+W*3.2}},N1=neck(R1),N2=neck(R2);
-const C1=R1+2,D=N1.L+GAP+N2.L,M=C1+D*R2*R2/(R1*R1+R2*R2),R0=sqrt(R1*R1+R2*R2),DM=D*1.07,SNAP=DM/(D-GAP),MID=C1+N1.L+GAP/2;
-/* half width of a resting dot at distance s from its centre, towards its tip */
-const half=(n,s)=>s<=n.cut?sqrt(max(0,n.r*n.r-s*s)):s<n.X?n.q-sqrt(max(0,n.p*n.p-(n.X-s)**2)):W;
-/** outline of one half as [distance towards its tip, half width], from back to tip */
-export function half1(n,tail,sq){const P=[],e=n.L-W,put=(s,h)=>{const x=s>0?s*tail:s;P.push([x*mix(sq,1,sm(s,0,n.X)),h*mix(1/sq,1,sm(s,0,n.X))])};
-  for(let i=0;i<=26;i++){const s=-n.r*cos(i/26*PI*.72);if(s<n.cut)put(s,half(n,s))}
-  for(let i=0;i<=22;i++){const s=n.cut+(e-n.cut)*i/22;put(s,half(n,s))}
-  for(let i=1;i<=6;i++)put(e+W*sin(i/6*PI/2),W*cos(i/6*PI/2));return P}
-/** outline while it is still one drop, its two centres d apart, and where its colour changes */
-export function whole1(d,sq){const c1=M-d*(M-C1)/D,c2=c1+d,E=sm(d,0,R1+R2),r2=R2,r1=sqrt(R0*R0-R2*R2*E),k=mix(5,9,sm(d,0,60)),w=mix(R2*.9,W,sm(d,20,DM*.93)),b=sm(d/DM,.6,1),T=d/(D-GAP),jx=c1+N1.L*T;
-  const F=(x,y)=>{const a=hypot(x-c1,y)-r1,q=hypot(x-c2,y)-r2,z=hypot(x-cl(x,c1,c2),y)-w,m=min(a,q,z);return m-k*log(exp((m-a)/k)+exp((m-q)/k)+exp((m-z)/k))+k*.02};
-  const root=(g,a,z)=>{for(let i=0;i<15;i++){const c=(a+z)/2;g(c)<0?a=c:z=c}return(a+z)/2},xl=root(x=>F(x,0),c1,c1-90),xr=root(x=>F(x,0),c2,c2+90),P=[];
-  for(let i=0;i<=72;i++){const u=(1-cos(i/72*PI))/2,x=mix(xl,xr,u);let h=i%72?root(y=>F(x,y),0,80):0;
-    if(b){const s1=x-c1,s2=c2-x,g=x<jx?(s1<-R1?0:half(N1,s1>0?s1/T:s1)):(s2<-R2?0:half(N2,s2>0?s2/T:s2));h=mix(h,g,b)}
-    P.push([M+(x-M)*mix(sq,1,E),h*mix(1/sq,1,E)])}
-  return{P,seam:mix(M+R0+14,jx,sm(d,4,DM*.5)),soft:mix(20,1.2,sm(d,20,DM*.85)),c1,c2}}
-export{N1,N2,R1,R2,M,C1,D,DM,SNAP,Y};
-export const f=v=>v.toFixed(2);
-/** how far the S bend lifts the point at x, and its slope there */
-export function lift(x,d,bend){const a=AMP*bend*sm(d,0,D*.9),u=cl((x-M-(MID-M)*d/D)/SPAN,-1,1);return[-a*sin(u*PI/2),abs(u)<1?-a*cos(u*PI/2)*PI/2/SPAN:0]}
-/** where the logo's own axis lies when its dots sit at p and q, drawn at scale S: the distance along it (less what the S bend adds),
-    and the transform. Dots on top of each other keep the last angle, `turn`. */
-export function axis(p,q,S,turn=0,bend=1){
-  const s=hypot(q.x-p.x,q.y-p.y),c1=d=>M-d*(M-C1)/D,ends=d=>{const a=c1(d);return[a,lift(a,d,bend)[0],lift(a+d,d,bend)[0]]};let d=s/S;
-  for(let i=0;i<4;i++){const[,y1,y2]=ends(d);d=sqrt(max(0,s*s/S/S-(y2-y1)**2))}
-  const[a,y1,y2]=ends(d);if(s>3)turn=Math.atan2(q.y-p.y,q.x-p.x)-Math.atan2(y2-y1,max(d,.01));
-  return{d,turn,t:`translate(${f(p.x)} ${f(p.y)}) rotate(${f(turn*180/PI)}) scale(${S}) translate(${f(-a)} ${f(-Y-y1)})`}}
-/** draws the two dots of an svg logo, as one drop or as two */
-export function mark(svg,id){
-  const A=svg.querySelector('.a'),B=svg.querySelector('.b'),rest=[A.getAttribute('d'),B.getAttribute('d')],NS=svg.namespaceURI;
-  // while the drop is whole, one shape carries both colours and the border between them travels to the neck
-  const g=document.createElementNS(NS,'linearGradient'),J=document.createElementNS(NS,'path'),s0=document.createElementNS(NS,'stop'),s1=document.createElementNS(NS,'stop');
-  g.id=id;g.setAttribute('gradientUnits','userSpaceOnUse');s0.setAttribute('stop-color',A.getAttribute('fill'));s1.setAttribute('stop-color',B.getAttribute('fill'));s0.setAttribute('offset',0);s1.setAttribute('offset',1);g.append(s0,s1);
-  J.setAttribute('fill',`url(#${id})`);J.style.display='none';svg.prepend(g);svg.insertBefore(J,A);
-  const show=one=>{J.style.display=one?'':'none';A.style.display=B.style.display=one?'none':''};
-  return{draw(one,d,bend,tail,sq){
-    const bow=(x,y)=>{const[s,k]=lift(x,d,bend),h=hypot(1,k);return f(x-k/h*y)+' '+f(Y+s+y/h)},outline=P=>'M'+P.map(([x,h])=>bow(x,-h)).join('L')+'L'+P.reverse().map(([x,h])=>bow(x,h)).join('L')+'Z',dot=(n,c,sg)=>outline(half1(n,tail,sq).map(([x,h])=>[c+sg*x,h]));
-    show(one);if(one){const w=whole1(d,sq);g.setAttribute('x1',w.seam-w.soft);g.setAttribute('x2',w.seam+w.soft);g.setAttribute('y1',0);g.setAttribute('y2',0);J.setAttribute('d',outline(w.P))}
-    else{const c1=M-d*(M-C1)/D;A.setAttribute('d',dot(N1,c1,1));B.setAttribute('d',dot(N2,c1+d,-1))}},
-  rest(){show(false);A.setAttribute('d',rest[0]);B.setAttribute('d',rest[1])},move(t){for(const p of[A,B,J])p.setAttribute('transform',t)}}}
-export function logo(svg,still){
-  const m=mark(svg,'pontix-drop'),letters=[...svg.querySelectorAll('.w path')];
-  let mode='rest',t=0,d=D,vd=0,tail=1,vt=0,sq=1,vs=0,bend=1,vb=0,from=D,held=false,raf=0,last=0,hit=9;
-  const spring=(x,v,to,k,c,h)=>{v+=(-k*(x-to)-c*v)*h;return[x+v*h,v]};
-  function step(h){t+=h;hit+=h;
-    if(mode==='join'){                                            // both dots rush back into one
-      const u=min(1,t/.32);d=mix(from,0,u*u*(1.6-.6*u));tail=mix(tail,SNAP,1-exp(-h*26));[bend,vb]=[mix(bend,1,h*8),0];sq=1;if(u===1){mode='one';t=0;d=0;sq=1;vs=-3.6}}
-    else if(mode==='one'){[sq,vs]=spring(sq,vs,held?.93:1,430,15,h);if(!held&&t>.26){mode='pull';t=0}}
-    else if(mode==='pull'){                                       // slow at first, the neck gives way faster and faster
-      const u=min(1,t/.7);d=DM*(.32*sm(u,0,.55)+.68*u*u*u);[sq,vs]=spring(sq,vs,1+.1*sin(u*PI),300,20,h);if(u===1){mode='free';t=0;d=DM;vd=70;tail=SNAP;vt=-8.5;sq=1.05;vs=-2.2;bend=1;vb=5.5;hit=0}}
-    else if(mode==='free'){[d,vd]=spring(d,vd,D,210,9,h);[tail,vt]=spring(tail,vt,1,330,11,h);[sq,vs]=spring(sq,vs,1,300,9.5,h);[bend,vb]=spring(bend,vb,1,150,6.5,h);d=max(d,(N1.L+N2.L)*tail+3);if(t>2){mode='rest';d=D;tail=sq=bend=1}}}
-  // the letters feel the snap one after another, and lean in while the dots join
-  function word(){const lean=mode==='join'?sm(t,0,.32):mode==='one'?1:mode==='pull'?1-sm(t,0,.6):0;letters.forEach((l,i)=>{const a=hit-.03-i*.05,k=a>0?exp(-a*5.2)*sin(a*19):0;l.setAttribute('transform',`translate(${f(k*9-lean*(7-i))} ${f(-max(0,k)*11+min(0,k)*-4)})`)})}
+/* The Pontix logo as water: two drops and six letters. Press it and the drops flow into one, which is then pulled apart until its
+   neck breaks. With `play` every piece can be dragged as well: a letter that touches a drop melts into it, and a drop let go
+   gives its letters back. The still logo is the svg itself; this only draws while something moves. */
+import {hypot,cl,mix,sm,waves,kick,flat,wobble,ripple,surface,outline} from './water.js';
+const {sqrt,exp,log,sin,cos,PI,min,max,abs,atan2}=Math;
+/* the measures of the still logo: 39 and 29 wide dots, 3.3 strand, 10 gap */
+const R=[39,29],W=3.3,TH=1.55,GAP=10,AMP=14,SPAN=78,Y=50,K=4.5,PAD=170;
+const neck=r=>{const p=TH*r,X=sqrt((r+p)**2-(W+p)**2);return{r,p,X,q:W+p,L:X+W*3.2}},N=R.map(neck);
+const C1=R[0]+2,D=N[0].L+GAP+N[1].L,M=C1+D*R[1]**2/(R[0]**2+R[1]**2),MID=C1+N[0].L+GAP/2,SNAP=1.07*D/(D-GAP),f=v=>v.toFixed(2);
+/* the S bend of the logo's axis: how far it is lifted at x, and its slope there */
+let sag=0,tilt=0;const lift=(x,d,a=AMP*sm(d,0,D*.9))=>{const u=(x-M-(MID-M)*d/D)/SPAN;if(u>=1||u<=-1){tilt=0;return sag=u<0?a:-a}const s=sin(u*PI/2);tilt=-a*sqrt(1-s*s)*PI/2/SPAN;return sag=-a*s};
+/* distance to one dot and its tail; s runs from the dot's centre towards the tip */
+function dot(n,s,y,tail,w){const l=hypot(s,y)||1e-6,wave=n.r*ripple(w,s/l)*(1-sm(s,0,n.X));if(s>0)s/=tail;y=abs(y);const e=n.L-W;
+  return(s<=0||y*n.X>=s*n.q?hypot(s,y)-n.r:s<n.X?n.p-hypot(s-n.X,y-n.q):s<e?y-W:hypot(s-e,y)-W)-wave}
+export function logo(svg,play){
+  const dots=[svg.querySelector('.a'),svg.querySelector('.b')],small=matchMedia('(max-width:700px)'),cv=document.createElement('canvas'),S2=surface(cv);
+  cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;pointer-events:none;display:none';svg.after(cv);
+  const L=[...svg.querySelectorAll('.w path')].map(p=>{const b=p.getBBox();return{p,b,hx:b.x+b.width/2,hy:b.y+b.height/2,w:b.width/2,h:b.height/2,x:0,y:0,a:0,vx:0,vy:0,va:0,in:-1,melt:0,tie:-1,wet:false,sdf:null}});
+  const P=R.map(()=>({r:0,x:0,y:0,vx:0,vy:0,hx:0,hy:0,...waves()}));
+  let S=1,u=1,ox=0,oy=0,cw=0,ch=0,n=N,d=D,joined=false,met=false,merge=0,loose=0,tail=1,vt=0,ink=0,turn=0,wave=9,spit=0,held=null,keep=false,grip=null,bits=[],raf=0,last=0;
+  const kg=i=>L.reduce((s,l)=>s+(l.in===i||l.tie===i?l.sdf.area*sm(l.melt,.35,1):0),0)/PI/S/S,reach=()=>(n[0].L+n[1].L),texture=l=>l.sdf||=outline(l.p.getAttribute('d'),l.b.x,l.b.y,l.b.width,l.b.height);
+  /* wide screens keep the logo on one line, phones put the dots above the name, as wide as the name */
+  function layout(){
+    const x0=L[0].hx-L[0].w,x1=L[5].hx+L[5].w,s=play&&small.matches;S=s?(x1-x0)/(D+R[0]+R[1]):1;
+    const X=s?(x0+x1)/2-S*(C1+(D+R[1]-R[0])/2):0,T=s?-160:0;
+    P.forEach((p,i)=>{const x=i?C1+D:C1;p.hx=X+S*x;p.hy=T+S*(Y+lift(x,D));p.r=S*R[i]});
+    if(play)svg.setAttribute('viewBox',s?`${f(x0-14)} -176 ${f(x1-x0+28)} 294`:'0 -4 572 110');
+    const t=s?`translate(${f(X)} ${T}) scale(${S})`:'';for(const p of dots)t?p.setAttribute('transform',t):p.removeAttribute('transform');rest()}
+  /* the canvas covers the page around the logo, so a piece can leave its own box */
+  function room(){const r=svg.getBoundingClientRect(),o=svg.parentElement.getBoundingClientRect(),w=document.documentElement.clientWidth,p=play?PAD:14,l=play?0:r.left-p,
+      below=play?min(p,document.documentElement.scrollHeight-scrollY-r.bottom):p;
+    const m=svg.getScreenCTM();u=m.a;ox=m.e-l;oy=m.f-(r.top-p);cw=play?w:r.width+2*p;ch=r.height+p+below;cv.style.left=l-o.left+'px';cv.style.top=r.top-p-o.top+'px';cv.style.width=cw+'px';cv.style.height=ch+'px';S2.size(cw,ch,play)}
+  const show=on=>{cv.style.display=on?'block':'none';for(const p of dots)p.style.visibility=on?'hidden':''};
+  function rest(){cancelAnimationFrame(raf);raf=last=0;joined=met=false;merge=loose=ink=spit=0;tail=1;vt=0;wave=9;bits=[];held=null;n=N;
+    P.forEach((o,i)=>Object.assign(o,{x:o.hx,y:o.hy,vx:0,vy:0,r:S*R[i]},waves()));for(const l of L){Object.assign(l,{x:0,y:0,a:0,vx:0,vy:0,va:0,in:-1,melt:0,tie:-1,wet:false});l.p.removeAttribute('transform');l.p.style.visibility=''}show(false)}
+
+  /* ---------- the shape ---------- */
+  /* where the logo's own axis lies while its dots sit where they are: their distance along it, less what the S bend adds */
+  let fx=0,fy=0,fc=1,fs=0;
+  function place(){const[p,q]=P,s=hypot(q.x-p.x,q.y-p.y);d=s/S;let a,y1,y2;for(let i=0;i<5;i++){a=M-d*(M-C1)/D;y1=lift(a,d);y2=lift(a+d,d);if(i<4)d=sqrt(max(0,s*s/S/S-(y2-y1)**2))}
+    if(s>3)turn=atan2(q.y-p.y,q.x-p.x)-atan2(y2-y1,max(d,.01));fx=a;fy=y1;fc=cos(turn);fs=sin(turn)}
+  let one=null,tint=0,bow=0;
+  function shape(){bow=AMP*sm(d,0,D*.9);const g=reach()+GAP,dm=1.07*g,T=d/reach(),c=M-d*(M-C1)/D,E=sm(d,0,n[0].r+n[1].r);
+    one=joined?{c,T,r1:sqrt(n[0].r**2+n[1].r**2*(1-E)),k:mix(5,9,sm(d,0,60)),w:mix(n[1].r*.9,W,sm(d,20,dm*.93)),b:sm(d/dm,.6,1),seam:mix(M+hypot(...R)+14,c+n[0].L*T,sm(d,4,dm*.5)),soft:mix(20,1.2,sm(d,20,dm*.85))}:null}
+  function marks(wx,wy){const X=wx-P[0].x,Y=wy-P[0].y,x=(X*fc+Y*fs)/S+fx,y=(Y*fc-X*fs)/S+fy;let a=x,v=0;for(let i=0;i<2;i++){lift(a,d,bow);const h=hypot(1,tilt);v=(y-sag)*h;a=x+tilt/h*v}
+    const c=one?one.c:M-d*(M-C1)/D,own=R[1]**2/n[1].r**2;
+    if(!one){const p=dot(n[0],a-c,v,tail,P[0]),q=dot(n[1],c+d-a,v,tail,P[1]);tint=p<q?0:own;return min(p,q)*S}
+    const la=hypot(a-c,v)||1e-6,lb=hypot(a-c-d,v)||1e-6,k=one.k,p=la-one.r1*(1+ripple(P[0],(a-c)/la)),q=lb-n[1].r*(1+ripple(P[1],(c+d-a)/lb)),z=hypot(a-cl(a,c,c+d),v)-one.w,m=min(p,q,z);
+    let e=m-k*log(exp((m-p)/k)+exp((m-q)/k)+exp((m-z)/k));if(one.b)e=mix(e,min(dot(n[0],a-c,v,one.T,P[0]),dot(n[1],c+d-a,v,one.T,P[1])),one.b);
+    tint=own*mix(sm(a,one.seam-one.soft,one.seam+one.soft),.38,ink);return e*S}
+  let wet=[];
+  let e=0,amber=0,all=0;const add=(q,t)=>{if(q>40)return;e+=exp(-q/K);const g=exp(-max(q,-14)/9);all+=g;amber+=g*t};
+  function field(px,py){const x=(px-ox)/u,y=(py-oy)/u,m=marks(x,y);if(!wet.length&&!bits.length)return m*u;
+    const t=tint;e=amber=all=0;if(m>40){e=exp(-m/K);all=1e-9;amber=t*1e-9}else add(m,t);
+    for(const l of wet){const X=x-l.hx-l.x,Y=y-l.hy-l.y;if(l.melt<1){const c=cos(l.a),s=sin(l.a),g=l.sdf.at(l.hx+X*c+Y*s,l.hy+Y*c-X*s),r=sqrt(l.sdf.area/PI);add(l.melt?mix(g,hypot(X,Y)-r*(1-sm(l.melt,.5,1)),sm(l.melt,0,.6)):g,0)}
+      if(l.tie>=0){const o=P[l.tie],vx=o.x-l.hx-l.x,vy=o.y-l.hy-l.y,s=cl((X*vx+Y*vy)/(vx*vx+vy*vy||1));add(hypot(X-vx*s,Y-vy*s)-l.neck,l.tie*(R[1]/n[1].r)**2*s)}}
+    for(const b of bits)add(hypot(x-b.x,y-b.y)-b.r,b.t);
+    tint=amber/all;return-K*log(e)*u}
+  function draw(){place();shape();const B=[],box=(x,y,a,b=a)=>B.push([ox+(x-a)*u,oy+(y-b)*u,ox+(x+a)*u,oy+(y+b)*u]);
+    const[p,q]=P;if(joined)box((p.x+q.x)/2,(p.y+q.y)/2,abs(p.x-q.x)/2+p.r+q.r+20,abs(p.y-q.y)/2+p.r+q.r+20);else P.forEach((o,i)=>box(o.x,o.y,max(o.r*1.45,n[i].L*S*tail)+6));
+    wet=L.filter(l=>l.wet);for(const l of wet){box(l.hx+l.x,l.hy+l.y,hypot(l.w,l.h)+8);if(l.tie>=0){const o=P[l.tie],x=l.hx+l.x,y=l.hy+l.y;box((x+o.x)/2,(y+o.y)/2,abs(x-o.x)/2+16,abs(y-o.y)/2+16)}}for(const b of bits)box(b.x,b.y,b.r+4);
+    S2.draw(field,()=>tint,B);
+    for(const l of L){l.p.style.visibility=l.wet?'hidden':'';l.p.setAttribute('transform',`translate(${f(l.x)} ${f(l.y)}) rotate(${f(l.a*180/PI)} ${f(l.hx)} ${f(l.hy)})`)}}
+
+  /* ---------- the motion ---------- */
+  const pull=(o,x,y,k,c,h)=>{o.vx+=(k*(x-o.x)-c*o.vx)*h;o.vy+=(k*(y-o.y)-c*o.vy)*h;o.x+=o.vx*h;o.y+=o.vy*h};
+  const splash=(x,y,r,t,vx=0,vy=0)=>bits.push({x,y,r,t,vx,vy});
+  function step(h){
+    const[p,q]=P;place();n=P.map((o,i)=>{const g=kg(i),r=g?sqrt(R[i]**2+g):R[i];o.r=S*r;return g?neck(r):N[i]});
+    const s=hypot(q.x-p.x,q.y-p.y)||1,ux=(q.x-p.x)/s,uy=(q.y-p.y)/s,tips=reach(),wide=1.07*(tips+GAP);wave+=h;loose=joined&&!merge&&!P.includes(held)?loose+h:0;
+    if(merge&&(merge-=h)<=0){merge=keep?h:0;if(!merge){kick(p,2,2.5);kick(q,2,2.5)}}
+    const mx=(p.hx*R[0]**2+q.hx*R[1]**2)/(R[0]**2+R[1]**2),my=(p.hy+q.hy)/2;
+    P.forEach((o,i)=>{const e=i?1:-1;
+      if(o===held)pull(o,grip.x,grip.y,900,52,h);
+      else if(merge)pull(o,mx,my,420,34,h);
+      else if(loose)pull(o,o.hx+e*D*S*.16,o.hy,12+420*loose*loose,5,h);            // still one drop: apart slowly, then faster, until the neck breaks
+      else{const lean=P[1-i]===held?cl((s-D*S)*.16,-20,34):0;pull(o,o.hx-e*ux*lean,o.hy-e*uy*lean,150,10,h)}
+      const v=hypot(o.vx,o.vy)||1,c=(o.vx*ux+o.vy*uy)/v;wobble(o,o.r*u,h,[cl(v/2600/S,0,.13)*(2*c*c-1),0,0])});
+    place();
+    if(!joined&&(held||merge)&&d<=tips*tail){joined=true;met=false;kick(p,3,2.5);kick(q,3,2.5)}
+    else if(joined&&d>=wide){joined=false;tail=SNAP;vt=-8.5;wave=0;p.vx-=ux*90*S;p.vy-=uy*90*S;q.vx+=ux*130*S;q.vy+=uy*130*S;kick(p,2,-3);kick(q,2,-4);kick(p,3,-3);kick(q,3,-3);
+      const t=n[0].L/tips,x=p.x+ux*s*t,y=p.y+uy*s*t;splash(x-4*S,y,3.6*S,0,-ux*30,-70*S);splash(x+5*S,y,2.4*S,1,ux*50,-40*S)}
+    if(joined){const near=d<16;if(near&&!met){met=true;for(const o of P){const v=hypot(o.vx,o.vy);kick(o,2,-min(6,2+v/160/S));kick(o,4,2)}}ink=near?min(1,ink+3.2*h):ink*exp(-h*3.5)}else ink=0;
+    vt+=(-330*(tail-1-.32*cl((d-D)/150))-13*vt)*h;tail+=vt*h;if(!joined&&!held)tail=min(tail,max(.7,(d-3)/tips));
+    for(const b of bits){b.vy+=620*h;b.x+=b.vx*h;b.y+=b.vy*h;b.r-=(2.5+b.r)*h}bits=bits.filter(b=>b.r>.5);
+    const inside=L.filter(l=>l.in>=0);
+    if(held||merge)spit=.2;else if(inside.length&&(spit-=h)<=0){                 // let go, and the drop gives its letters back one by one
+      const l=inside.reduce((a,b)=>b.when>a.when?b:a),o=P[l.in];spit=.13;l.tie=l.in;l.in=-1;l.neck=9;const x=l.hx-o.x,y=l.hy-o.y,g=hypot(x,y)||1;l.vx=x/g*300;l.vy=y/g*300-90;kick(o,2,2.4);kick(o,3,1.6)}
+    L.forEach((l,i)=>{
+      const at=.03+i*.05;if(wave>=at&&wave-h<at){l.vy-=230;l.va+=(i%2?1:-1)*2.4}      // the snap runs through the word
+      if(l===held)pull(l,grip.x,grip.y,700,42,h);
+      else if(l.in>=0){const o=P[l.in];pull(l,o.x-l.hx,o.y-l.hy,520,30,h)}
+      else{let x=0,y=0;for(const n of[L[i-1],L[i+1]])if(n&&n.in<0&&n.tie<0&&l.tie<0){x+=.3*n.x;y+=.3*n.y}pull(l,x,y,l.melt?130:190,l.melt?17:9,h)}
+      l.melt=cl(l.melt+(l.in>=0?3.4:-2.6)*h);l.va+=(-150*(l.a-cl(l.vx*.0006,-.5,.5))-8*l.va)*h;l.a+=l.va*h;l.wet=false;if(!play)return;
+      const cx=l.hx+l.x,cy=l.hy+l.y;
+      if(l.tie>=0){const o=P[l.tie],g=hypot(cx-o.x,cy-o.y)-o.r*.7;l.neck=mix(9,1.2,cl(g/75));if(g>75){const x=(cx+o.x)/2,y=(cy+o.y)/2;splash(x,y,3,l.tie*.7,0,-40);kick(o,3,1.5);l.tie=-1}l.wet=true}
+      if(l.in>=0||l.melt)l.wet=true;
+      if(l.in<0&&l.tie<0)P.forEach((o,j)=>{const nx=o.x-cl(o.x,cx-l.w,cx+l.w),ny=o.y-cl(o.y,cy-l.h,cy+l.h),g=hypot(nx,ny);if(g>o.r+22||l.in>=0)return;
+        texture(l);l.wet=true;
+        if(l===held||o===held||joined&&P.includes(held)){                             // touching: surface tension draws them together, then the letter melts in
+          if(hypot(cx-o.x,cy-o.y)<o.r+l.w*.3){l.in=j;l.when=performance.now()+i;kick(o,2,3);kick(o,3,2);if(l===held){held=o;grip.x+=l.hx;grip.y+=l.hy}}
+          else if(g<o.r+6&&l!==held){l.vx+=(o.x-cx)*9*h;l.vy+=(o.y-cy)*9*h}}
+        else if(g<o.r){                                                                // a drop on its way home shoves a letter aside
+          const wx=g>.5?-nx/g:0,wy=g>.5?-ny/g:o.y>cy?-1:1,push=min((o.r-g)*40,1500)*h*9;l.vx+=wx*push;l.vy+=wy*push;l.va+=cl((o.x-cx)/l.w,-1,1)*wy*push*.012}})})}
+  const quiet=()=>!held&&!merge&&!joined&&wave>.5&&!bits.length&&abs(tail-1)+abs(vt)<.02&&P.every(o=>abs(o.x-o.hx)+abs(o.y-o.hy)<.3&&hypot(o.vx,o.vy)<3&&flat(o))&&L.every(l=>l.in<0&&l.tie<0&&!l.melt&&abs(l.x)+abs(l.y)<.3&&hypot(l.vx,l.vy)<3&&abs(l.a)+abs(l.va)<.02);
   function frame(now){let dt=min(.034,(now-(last||now-16))/1000);last=now;while(dt>0){const h=min(dt,1/120);step(h);dt-=h}
-    if(mode==='rest'){m.rest();letters.forEach(l=>l.removeAttribute('transform'));raf=last=0;return}
-    const one=mode==='one'||mode==='pull'||(mode==='join'&&d<=(N1.L+N2.L)*tail);m.draw(one,d,bend,tail,sq);word();raf=requestAnimationFrame(frame)}
-  return{press(hold=false){if(still)return;held=hold;if(mode==='join'||mode==='one')return;from=d;t=0;mode='join';if(!raf)raf=requestAnimationFrame(frame)},release(){held=false},get busy(){return mode!=='rest'}}}
+    if(quiet()){rest();return}draw();raf=requestAnimationFrame(frame)}
+  const go=()=>{if(!raf){room();show(true);draw();raf=requestAnimationFrame(frame)}},tap=()=>{if(!merge&&!joined){merge=.46;go()}};
+  layout();addEventListener('resize',()=>{if(raf)rest()});if(play)small.addEventListener('change',layout);
+  const api={press(hold){keep=hold;tap()},release(){keep=false},get busy(){return!!raf}};if(!play)return api;
+
+  /* ---------- hands ---------- */
+  const at=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const pick=e=>{const c=at(e),o=P.map(o=>[hypot(c.x-o.x,c.y-o.y)-o.r,o]).sort((a,b)=>a[0]-b[0])[0];
+    return[o[0]<10?o[1]:L.find(l=>l.in<0&&abs(c.x-l.hx-l.x)<l.w+3&&abs(c.y-l.hy-l.y)<l.h+8),c]};
+  let off,down;const aim=c=>{const o=P.includes(held)?{x:0,y:0,r:held.r}:{x:held.hx,y:held.hy,r:held.h};   // a piece stays within the canvas
+    grip={x:cl(c.x+off.x+o.x,-ox/u+o.r,(cw-ox)/u-o.r)-o.x,y:cl(c.y+off.y+o.y,-oy/u+o.r,(ch-oy)/u-o.r)-o.y}};
+  svg.addEventListener('touchstart',e=>{if(pick(e.changedTouches[0])[0])e.preventDefault()},{passive:false});    // a finger on a piece moves the piece, not the page
+  svg.addEventListener('pointerdown',e=>{if(held||e.button)return;const[o,c]=pick(e);if(!o)return;go();held=o;off={x:o.x-c.x,y:o.y-c.y};grip={x:o.x,y:o.y};down={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,far:false,o};svg.setPointerCapture(e.pointerId);svg.classList.add('held')});
+  svg.addEventListener('pointermove',e=>{if(!held||e.pointerId!==down.id)return;if(held!==down.o){down.o=held;off={x:0,y:0}}aim(at(e));if(hypot(e.clientX-down.x,e.clientY-down.y)>6)down.far=true});
+  const up=e=>{if(!held||e.pointerId!==down.id)return;const o=held;held=null;svg.classList.remove('held');if(e.type==='pointerup'&&!down.far&&e.timeStamp-down.t<400){if(P.includes(o))tap();else{o.vy-=420;o.va+=(Math.random()<.5?-1:1)*9}}go()};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+  new IntersectionObserver((n,o)=>{if(n[0].isIntersecting){o.disconnect();tap();L.forEach((l,i)=>setTimeout(texture,900+i*60,l))}},{threshold:.9}).observe(svg);return api}

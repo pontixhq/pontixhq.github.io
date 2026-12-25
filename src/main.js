@@ -1,4 +1,5 @@
 import * as E from './engine.js';
+import {logo} from './logo.js';
 import {codeScenes} from './codes.js';
 import {lane as buildLane} from './lanes.js';
 const {C,cap,slab,socket,spring,clamp,lerp,still}=E;
@@ -6,6 +7,12 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const {F,FAM,LANE,CHIPS}=JSON.parse($('#data').textContent);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const later=(ms,f)=>setTimeout(f,still?0:ms);
+
+/* the logo: hold it and the two dots stay one, let go and they split */
+const home=$('.home'),mark2=logo($('.logo'),still);
+home.addEventListener('pointerdown',()=>{mark2.press(true);addEventListener('pointerup',mark2.release,{once:true});addEventListener('pointercancel',mark2.release,{once:true})});
+home.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!mark2.busy)mark2.press()});home.addEventListener('contextmenu',e=>{if(E.phone)e.preventDefault()});
+home.addEventListener('click',e=>{e.preventDefault();if(!mark2.busy)mark2.press();scrollTo({top:0,behavior:still?'auto':'smooth'})});
 
 /* copy buttons work even without WebGL */
 $$('.copy').forEach(b=>b.onclick=async()=>{const n=$('#'+b.dataset.for);let t='Copied';try{await navigator.clipboard.writeText(n.textContent)}catch{getSelection().selectAllChildren(n);t='Selected'}b.textContent=t;b.classList.add('done');setTimeout(()=>{b.textContent='Copy';b.classList.remove('done')},1600)});
@@ -38,10 +45,10 @@ $('#c-next').onclick=()=>family((famAt+1)%FAM.length);$('#c-prev').onclick=()=>f
 
 async function scenes(){
   try{await Promise.race([Promise.all([document.fonts.load('700 40px M'),document.fonts.load('800 40px A')]),new Promise(r=>setTimeout(r,1500))])}catch{}
-  if(!E.start()){document.documentElement.classList.add('nogl','ready');return}
+  if(!E.start()){document.documentElement.classList.add('nogl');mark2.press();return}
   const jobs=[hero,benchScene,pipeline,()=>lane(1,false),()=>lane(2,true),families,()=>{acts=codeScenes($('#acts'),n=>step(n));acts.show(famAt)},...$$('.tray').map(c=>()=>tray(c)),finale];
   $('#replay').onclick=()=>lanes.forEach(a=>a.replay());
-  for(const job of jobs){job();E.prepare();await new Promise(r=>setTimeout(r,16))}document.documentElement.classList.add('ready')}
+  for(const job of jobs){job();E.prepare();await new Promise(r=>setTimeout(r,16))}mark2.press()}
 
 /* ---------- 1. hero: your module's keys on a board of Odoo sockets ---------- */
 function hero(){

@@ -18,7 +18,8 @@ export function start(){
   R.toneMapping=NeutralToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=PCFShadowMap;R.setScissorTest(true);R.localClippingEnabled=true;
   holder.append(cv);const p=new PMREMGenerator(R);env=p.fromScene(new RoomEnvironment(),.04).texture;p.dispose();return true}
 
-const FOV=26,TAN=Math.tan(FOV*Math.PI/360),phone=matchMedia('(pointer:coarse)').matches,SHADOW=phone?1536:2048;
+export const phone=matchMedia('(pointer:coarse)').matches;
+const FOV=26,TAN=Math.tan(FOV*Math.PI/360),SHADOW=phone?1536:2048;
 /* Sharpness: 2x to 2.5x the CSS size. A slow GPU steps down, but never below what the screen needs to look sharp (2x on phones). */
 const FULL=clamp(devicePixelRatio||1,2,2.5),FLOOR=Math.min(devicePixelRatio||1,2);let dens=FULL,shadowMap=null;
 

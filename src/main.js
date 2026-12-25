@@ -1,5 +1,6 @@
 import * as E from './engine.js';
 import {logo} from './logo.js';
+import {tiles} from './tiles.js';
 import {codeScenes} from './codes.js';
 import {lane as buildLane} from './lanes.js';
 const {C,cap,slab,socket,spring,clamp,lerp,still}=E;
@@ -20,6 +21,8 @@ if(!still)logo($('#toy'),true);
 /* the menu on a phone closes once you chose, tapped elsewhere or pressed Escape */
 const menu=$('nav .menu');document.addEventListener('click',e=>{if(menu.open&&(e.target.closest('.menu a')||!menu.contains(e.target)))menu.open=false});
 menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;menu.firstElementChild.focus()}});
+
+tiles(still);
 
 /* copy buttons work even without WebGL */
 $$('.copy').forEach(b=>b.onclick=async()=>{const n=$('#'+b.dataset.for);let t='Copied';try{await navigator.clipboard.writeText(n.textContent)}catch{getSelection().selectAllChildren(n);t='Selected'}b.textContent=t;b.classList.add('done');setTimeout(()=>{b.textContent='Copy';b.classList.remove('done')},1600)});

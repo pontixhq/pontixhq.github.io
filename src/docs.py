@@ -13,6 +13,7 @@ PAGES=[('','start','Quick start','Install Pontix and get your first report.'),
  ('workflow/','workflow','Fix what it found','From report to ported module, in the right order.'),
  ('codes/','codes','PTX codes','Every code, what it covers and how to fix it.'),
  ('integrate/','integrate','Dependencies, JSON and CI','OCA and Enterprise modules, tools and pipelines.'),
+ ('compare/','compare','Pontix and other tools','What each upgrade tool does, and how they work together.'),
  ('limits/','limits','Limits and accuracy','What Pontix misses, and how it was measured.')]
 # where each section of usage.md ends up; what no page shows goes to GitHub
 HOME={'paths-and-shells':'','which-modules-are-checked':'','running-a-plan':'','what-you-need':'','reading-the-text-report':'report/','ptx-codes':'codes/',
@@ -55,7 +56,7 @@ def render(text,depth,own=''):
         elif u.startswith('usage.md'): u=GH+'/blob/main/docs/usage.md'+u[8:]
         elif u.startswith('validation.md'): u=GH+'/blob/main/docs/validation.md'+u[13:]
         elif u.startswith('../SECURITY'): u=GH+'/blob/main/SECURITY.md'
-        elif re.match(r'(codes|report|workflow|integrate|limits)/',u): u=up+u
+        elif re.match(r'(codes|report|workflow|integrate|limits|compare)/',u): u=up+u
         return f'href="{u or "./"}"'
     h=re.sub(r'href="([^"]*)"',link,h)
     if own!='codes/': h=re.sub(r'(?<!">)<code>(PTX-[A-Z]\d{3})</code>(?!</a>)',lambda x:f'<a class="ref" href="{up}codes/#{x[1]}"><code>{x[1]}</code></a>',h)

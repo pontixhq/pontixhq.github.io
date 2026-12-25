@@ -25,9 +25,7 @@ On Windows, let the installer add the Visual Studio C++ build tools it asks for.
 ## 2. Install Pontix
 
 ```sh
-git clone https://github.com/pontixhq/pontix
-cd pontix
-cargo install --path crates/pontix-cli --locked
+cargo install --git https://github.com/pontixhq/pontix pontix-cli --locked
 pontix --version
 ```
 

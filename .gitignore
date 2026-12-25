@@ -1,3 +1,4 @@
 node_modules/
+__pycache__/
 src/b.js
 src/docs.b.js

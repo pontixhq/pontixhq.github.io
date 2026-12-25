@@ -17,7 +17,7 @@ const lift=b=>{E.loose(b,false);b.collisionResponse=false;b.from=b.position.clon
 function digits(cv,ver){
   const s=E.view(cv,{w:innerWidth<620?8.6:7.7,h:4,pitch:.82,yaw:-.14,at:[.25,.1,.45],shadow:6}),w=E.world(-.62,[4.1,2.5]),P=1.12;E.floor(s,-.62);
   const base=slab(6*P+.4,.56,1.62,C.board,.16);base.position.y=-.3;s.scene.add(base);E.fixed(w,0,-.3,0,3*P+.2,.28,.81);
-  const K=[...'2.3412'].map((c,i)=>{const x=(i-2.5)*P,so=socket(x,0,1.02,1.02),k=cap(c,i>3?C.acc:C.cream,{scale:.95});if(c==='.')k.children[1].position.z=.2;k.position.set(x,.34,0);s.scene.add(so,k);const b=E.rigid(w,k,.46,.31,.46);E.loose(b,false);return Object.assign(b,{so,home:[x,.34,0],dip:0,out:false})}),lost=K.slice(4);
+  const K=[...'2.3412'].map((c,i)=>{const x=(i-2.5)*P,so=socket(x,0,1.02,1.02),k=cap(c,i>3?C.acc:C.cream,{scale:.95});if(c==='.'){k.children[1].position.z=.13;k.children[1].position.y+=.035}k.position.set(x,.34,0);s.scene.add(so,k);const b=E.rigid(w,k,.46,.31,.46);E.loose(b,false);return Object.assign(b,{so,home:[x,.34,0],dip:0,out:false})}),lost=K.slice(4);
   let state=-1;
   loop(s,8.4,lean(s,cv,-.14,.82),()=>{state=0},(t,dt)=>{
     ver(t>2&&t<7?'19.0':'18.0');

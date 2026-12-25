@@ -1,9 +1,10 @@
 // One WebGL renderer for the whole page; each scene is copied into its own 2D canvas.
-import {WebGLRenderer,Scene,PerspectiveCamera,PMREMGenerator,DirectionalLight,Mesh,MeshStandardMaterial,ShadowMaterial,PlaneGeometry,BoxGeometry,TorusGeometry,CylinderGeometry,InstancedMesh,Object3D,Group,CanvasTexture,SRGBColorSpace,NeutralToneMapping,PCFShadowMap,Raycaster,Vector2,Vector3,Plane,Color} from 'three';
+import {WebGLRenderer,Scene,PerspectiveCamera,PMREMGenerator,DirectionalLight,Mesh,MeshStandardMaterial,ShadowMaterial,PlaneGeometry,BoxGeometry,BufferGeometry,Float32BufferAttribute,RepeatWrapping,TorusGeometry,CylinderGeometry,InstancedMesh,Object3D,Group,CanvasTexture,SRGBColorSpace,NeutralToneMapping,PCFShadowMap,Raycaster,Vector2,Vector3,Quaternion,Plane,Color} from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {World,Body,Box,Vec3,Plane as CPlane,Material,ContactMaterial} from 'cannon-es';
-export {Mesh,Group,Vector3,Color,Body,BoxGeometry,TorusGeometry,CylinderGeometry};
+export {Mesh,Group,Vector3,Quaternion,Color,Body,BoxGeometry,TorusGeometry,CylinderGeometry};
 
 export const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const C={cream:'#e6e0cb',moss:'#46543f',board:'#232b20',well:'#0d100c',err:'#e8593c',warn:'#e8b13e',acc:'#e8a24e',ok:'#7cba74',line:'#3a4636'};
@@ -75,10 +76,28 @@ let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWid
 /* ---------- parts ---------- */
 export const mat=(color,o={})=>new MeshStandardMaterial({color,roughness:.5,metalness:0,...o});
 const geos={};
-/** a keycap body: rounded box, narrower at the top like a real one */
-function capGeo(w,h,d){const id=[w,h,d].join();if(geos[id])return geos[id];const g=new RoundedBoxGeometry(w,h,d,4,Math.min(w,h,d)*.17),p=g.attributes.position;
-  for(let i=0;i<p.count;i++){const k=1-.085*clamp(p.getY(i)/h+.5,0,1)/Math.max(1,Math.min(w,d));p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}
-  g.computeVertexNormals();return geos[id]=g}
+/** plastic with a fine grain, like a real keycap */
+let grain;const plastic=color=>{if(!grain){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),p=g.createImageData(128,128);for(let i=0;i<p.data.length;i+=4){p.data[i]=p.data[i+1]=p.data[i+2]=118+Math.random()*20;p.data[i+3]=255}g.putImageData(p,0,0);grain=new CanvasTexture(c);grain.wrapS=grain.wrapT=RepeatWrapping}
+  return mat(color,{roughness:.56,bumpMap:grain,bumpScale:.35})};
+/* the profile of a keycap, as parts of its shorter side: how far the walls lean in, how deep the finger dish is, how round the edges are */
+const LEAN=.095,DISH=.052,EDGE=.085,dish=(x,z,hx,hz)=>{const r=(Math.abs(x/hx)**5+Math.abs(z/hz)**5)**.2;return 1-Math.min(1,r)**2};
+/** a keycap: leaning walls, rounded edges, a dish on top, and hollow below with the stem that holds it on its switch */
+function capGeo(w,h,d){const id=[w,h,d].join();if(geos[id])return geos[id];
+  const m=Math.min(w,d),lean=LEAN*m,f=Math.min(EDGE*m,h*.3),P=[],U=[],I=[],n=6,ring=4*(n+1)+1;
+  const loop=(inset,y,k=1,r=.1*m)=>{const hx=w/2-inset,hz=d/2-inset;r=Math.min(r,hx,hz);let along=0,px,pz;for(let i=0;i<ring;i++){const c=Math.floor(i/(n+1))%4,a=((i%(n+1))/n+c)*Math.PI/2,sx=c===0||c===3?1:-1,sz=c<2?1:-1,x=(sx*(hx-r)+Math.cos(a)*r)*k,z=(sz*(hz-r)+Math.sin(a)*r)*k;if(i)along+=Math.hypot(x-px,z-pz);px=x;pz=z;P.push(x,y,z);U.push(along*1.6,(y+inset+(1-k)*m)*1.6)}return P.length/3-ring};
+  const join=(a,b)=>{for(let i=0;i<ring-1;i++)I.push(a+i,b+i,a+i+1,a+i+1,b+i,b+i+1)},chain=(...R)=>{for(let i=1;i<R.length;i++)join(R[i-1],R[i])};
+  const wall=[];for(let i=0;i<=5;i++){const u=i/5;wall.push(loop(lean*(u*.8+u*u*.2),-h/2+u*(h-f),1,lerp(.1,.17,u)*m))}
+  for(let i=1;i<=5;i++){const a=i/5*Math.PI/2;wall.push(loop(lean+f*(1-Math.cos(a)),h/2-f+f*Math.sin(a),1,.17*m))}
+  for(let i=5;i>=0;i--){const k=i/6+.001;wall.push(loop(lean+f,h/2-DISH*m*(1-k*k),k,.17*m))}chain(...wall);
+  const t=.085*m,roof=-h/2+h*.6;chain(loop(t,-h/2),loop(0,-h/2));                                              // the lip
+  chain(loop(t+lean*.6,roof),loop(t,-h/2));chain(loop(t+lean*.6,roof,.001),loop(t+lean*.6,roof));               // the hollow
+  const post=(r,y)=>{for(let i=0;i<ring;i++){const a=i/(ring-1)*Math.PI*2;P.push(Math.cos(a)*r,y,Math.sin(a)*r);U.push(i/ring,y)}return P.length/3-ring},r=.17*m;chain(post(r,roof),post(r,-h/2+h*.1));chain(post(r,-h/2+h*.1),post(.001,-h/2+h*.1));
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(P,3));g.setAttribute('uv',new Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();
+  // the first and last point of a ring are the same place: give them one normal, or a seam shows
+  const N=g.attributes.normal;for(let o=0;o<P.length/3;o+=ring){const a=new Vector3().fromBufferAttribute(N,o).add(new Vector3().fromBufferAttribute(N,o+ring-1)).normalize();N.setXYZ(o,a.x,a.y,a.z);N.setXYZ(o+ring-1,a.x,a.y,a.z)}
+  return geos[id]=g}
+/** a flat label bent into the dish of a keycap */
+function bend(label,w,d,tw,td){const id=['l',w,d].join();if(!geos[id]){const m=Math.min(w,d),g=new PlaneGeometry(tw,td,8,8),p=g.attributes.position,hx=w/2-(LEAN+EDGE)*m,hz=d/2-(LEAN+EDGE)*m;for(let i=0;i<p.count;i++)p.setZ(i,-DISH*m*dish(p.getX(i),p.getY(i),hx,hz));g.computeVertexNormals();geos[id]=g}label.geometry=geos[id]}
 /** text drawn once to a texture; '|' breaks the line. The same text shares one texture */
 const TEX=phone?288:512,inked={};
 export function legend(text,w,d,color='#1a1f18',scale=1){const u=Math.min(w,d),id=[text,color,scale,(w/u).toFixed(2),(d/u).toFixed(2)].join('~');
@@ -87,14 +106,18 @@ export function legend(text,w,d,color='#1a1f18',scale=1){const u=Math.min(w,d),i
     g.font=`700 ${f}px M,monospace`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=color;L.forEach((t,i)=>g.fillText(t,c.width/2,c.height/2+(i-(L.length-1)/2)*f*1.15));
     const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());R.initTexture(t);inked[id]=new MeshStandardMaterial({map:t,transparent:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2})}
   const q=new Mesh(new PlaneGeometry(w,d),inked[id]);q.rotation.x=-Math.PI/2;q.receiveShadow=true;return q}
-export function cap(text,color=C.cream,{w=1,h=.62,d=1,ink,scale}={}){const g=new Group(),m=new Mesh(capGeo(w,h,d),mat(color));m.castShadow=m.receiveShadow=true;g.add(m);
-  if(text){const l=legend(text,w*.8,d*.8,ink||(color===C.moss||color===C.board?'#e6e0cb':'#1a1f18'),scale);l.position.y=h/2+.004;g.add(l)}
+export function cap(text,color=C.cream,{w=1,h=.62,d=1,ink,scale}={}){const g=new Group(),m=new Mesh(capGeo(w,h,d),plastic(color));m.castShadow=m.receiveShadow=true;g.add(m);
+  if(text){const u=Math.min(w,d)*.29,tw=w-u,td=d-u,l=legend(text,tw,td,ink||(color===C.moss||color===C.board?'#e6e0cb':'#1a1f18'),scale);bend(l,w,d,tw,td);l.position.y=h/2+.006;g.add(l)}
   g.body=m;g.tint=new Color(color);g.h=h;return g}
 export function slab(w,h,d,color=C.board,r=.12){const m=new Mesh(new RoundedBoxGeometry(w,h,d,4,Math.min(r,h/2)),mat(color,{roughness:.62}));m.castShadow=m.receiveShadow=true;return m}
 /** a socket in a board: a dark pit; its lid closes when the target version has nothing there */
-export function socket(x,z,w=1.02,d=1.02,bare=false){const g=new Group(),pit=new Mesh(new RoundedBoxGeometry(w,.06,d,3,.03),mat(C.well,{roughness:.9})),stem=slab(w*.2,.1,w*.2,'#39452f',.03),lid=slab(w*.97,.3,d*.97,C.err,.08);
-  pit.position.y=.005;pit.receiveShadow=true;stem.position.y=.06;lid.position.y=-.2;lid.visible=false;lid.material.emissive.set(C.err);lid.material.emissiveIntensity=.28;g.add(lid);if(!bare)g.add(pit,stem);g.position.set(x,0,z);g.lid=lid;g.y=-.2;g.shut=false;
-  g.step=dt=>{spring(g,'y',g.shut?-.06:-.2,dt,240,17);lid.visible=g.y>-.17;lid.position.y=g.y};return g}
+/** the cross on top of a switch, and the switch under a keycap: a dark housing with that cross */
+export const cross=k=>mergeGeometries([new BoxGeometry(.27*k,.16,.09*k),new BoxGeometry(.09*k,.16,.27*k)]);
+export const STEM='#c98f45',HOUSE='#2f3a29';
+export function click(k=1,color=STEM){const g=new Group(),box=slab(.72*k,.1,.72*k,HOUSE,.045),top=slab(.44*k,.05,.44*k,'#3d4a35',.02),st=new Mesh(cross(k),mat(color,{roughness:.45}));box.position.y=.055;top.position.y=.12;st.position.y=.19;st.castShadow=true;g.add(box,top,st);g.stem=st;return g}
+export function socket(x,z,w=1.02,d=1.02,bare=false){const g=new Group(),pit=new Mesh(new RoundedBoxGeometry(w,.06,d,3,.03),mat(C.well,{roughness:.9})),stem=click(Math.min(w,d)*.96),lid=slab(w*.97,.3,d*.97,C.err,.08);
+  pit.position.y=.005;pit.receiveShadow=true;lid.position.y=-.2;lid.visible=false;lid.material.emissive.set(C.err);lid.material.emissiveIntensity=.28;g.add(lid);if(!bare)g.add(pit,stem);g.position.set(x,0,z);g.lid=lid;g.y=-.2;g.shut=false;
+  g.step=dt=>{spring(g,'y',g.shut?-.04:-.2,dt,240,17);lid.visible=g.y>-.17;lid.position.y=g.y;stem.position.y=g.sink=-Math.max(0,g.y+.2)*2;stem.visible=stem.position.y>-.3};return g}
 const dum=new Object3D();
 /** many equal parts in one draw call; at(i,x,y,z) moves one, scale 0 hides it */
 export function many(geo,material,n,cast=false){const m=new InstancedMesh(geo,material,n);m.castShadow=cast;m.receiveShadow=true;m.frustumCulled=false;m.at=(i,x,y,z,rx=0,rz=0,k=1)=>{dum.position.set(x,y,z);dum.rotation.set(rx,0,rz);dum.scale.setScalar(k);dum.updateMatrix();m.setMatrixAt(i,dum.matrix);m.instanceMatrix.needsUpdate=true};return m}
@@ -104,6 +127,8 @@ export function floor(s,y,size=60){const f=new Mesh(new PlaneGeometry(size,size)
 
 /** things that sink into a board (its top is y = 0) are cut off there, so nothing shows below the board */
 const top=[new Plane(new Vector3(0,1,0),0)];
+/** the same cut, switched on and off */
+export const cut=(node,on)=>node.traverse(o=>{if(o.material&&!!o.material.clippingPlanes!==on){o.material.clippingPlanes=on?top:null;o.material.clipShadows=on;o.material.needsUpdate=true}});
 export function sinks(node){node.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.clippingPlanes=top;o.material.clipShadows=true}});return node}
 /** the slot a sunk block leaves behind */
 export function slot(w,d){const m=new Mesh(new RoundedBoxGeometry(w,.02,d,3,.01),mat(C.well,{roughness:.9}));m.receiveShadow=true;return m}

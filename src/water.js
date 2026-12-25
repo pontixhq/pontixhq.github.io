@@ -3,11 +3,13 @@ const {min,max,sqrt,PI}=Math;
 /** the same as Math.hypot for two numbers, and many times faster: it runs for every sample of a surface */
 export const hypot=(x,y)=>sqrt(x*x+y*y);
 export const cl=(v,a=0,b=1)=>max(a,min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=(t,a=0,b=1)=>{t=cl((t-a)/(b-a));return t*t*(3-2*t)};
-/* A free drop swings in modes. How fast each swings and dies out follows Rayleigh and Lamb: sqrt(n(n-1)(n+2)) and (n-1)(2n+1). */
+/* Each swing is solved exactly for its time step. A stepped version gained energy at some refresh rates (75 Hz) and never came to rest.
+   A free drop swings in modes. How fast each swings and dies out follows Rayleigh and Lamb: sqrt(n(n-1)(n+2)) and (n-1)(2n+1). */
 const RATE=[2,3,4].map(n=>sqrt(n*(n-1)*(n+2)/8)),FADE=[2,3,4].map(n=>(n-1)*(2*n+1)/5);
 export const waves=()=>({a:[0,0,0],v:[0,0,0]}),kick=(d,n,v)=>d.v[n-2]+=v,flat=d=>d.v.every(v=>v*v<1e-3)&&d.a.every(a=>a*a<4e-6);
 export function wobble(d,r,h,want=[0,0,0]){const w0=23*(28/cl(r,14,50))**1.5;
-  for(let n=0;n<3;n++){const w=w0*RATE[n];d.v[n]+=(-w*w*(d.a[n]-want[n])-9.2*FADE[n]*d.v[n])*h;d.a[n]=cl(d.a[n]+d.v[n]*h,-.42,.42)}}
+  for(let n=0;n<3;n++){const w=w0*RATE[n],c=min(4.6*FADE[n],w*.98),s=sqrt(w*w-c*c),x=d.a[n]-want[n],v=d.v[n],e=Math.exp(-c*h),C=Math.cos(s*h),S=Math.sin(s*h)/s;
+    d.a[n]=want[n]+e*(x*(C+c*S)+v*S);d.v[n]=e*(v*(C-c*S)-x*w*w*S);if(d.a[n]>.42||d.a[n]<-.42){d.a[n]=cl(d.a[n],-.42,.42);d.v[n]=0}}}
 /** how much further out the surface is, as a part of the radius, where c is the cosine of the angle to the drop's axis */
 export const ripple=(d,c)=>{const c2=2*c*c-1;return d.a[0]*c2+d.a[1]*(4*c*c*c-3*c)+d.a[2]*(2*c2*c2-1)};
 const CREAM=[238,236,223],AMBER=[232,162,78],N=16,paint=(m,a=255)=>(a<<24)|(mix(CREAM[2],AMBER[2],m)<<16)|(mix(CREAM[1],AMBER[1],m)<<8)|mix(CREAM[0],AMBER[0],m);

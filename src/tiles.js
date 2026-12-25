@@ -1,4 +1,5 @@
 /* Everything on the landing page that moves without WebGL: menus, the report panel, the cards and the wire between the four moments. */
+import {reveal,unfold} from './reveal.js';
 import {kept,renamed,wire} from './drops.js';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 export function tiles(still){
@@ -18,11 +19,12 @@ export function tiles(still){
   T.forEach((t,i)=>{t.setAttribute('role','tab');S[i].setAttribute('role','tabpanel');[...S[i].children].forEach((l,k)=>l.style.setProperty('--i',k));
     t.onclick=()=>pick(i);t.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();const n=(i+d+T.length)%T.length;pick(n);T[n].focus()}}});
   pick(0);if(still)return;
+  reveal();unfold();
 
   /* cards fall into place once, and their pictures only move while you can see them */
   const cards=$$('.tile');if(innerWidth>=620)cards.forEach(c=>{if(c.getBoundingClientRect().top>innerHeight)c.classList.add('up')});
   const drop=new IntersectionObserver(L=>{let n=0;for(const e of L)if(e.isIntersecting){drop.unobserve(e.target);e.target.style.transitionDelay=n++*70+'ms';e.target.classList.remove('up');setTimeout(()=>e.target.style.transitionDelay='',900)}},{threshold:.15});
   const live=new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.2});
-  cards.forEach(c=>{drop.observe(c);live.observe(c)});$$('.belt').forEach(b=>live.observe(b));
+  cards.forEach(c=>{drop.observe(c);live.observe(c)});const belt=new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)));$$('.belt').forEach(b=>belt.observe(b));
 
   kept($('[data-scene=kept]'));renamed($('[data-scene=renamed]'));wire($('.track'),$$('.track li'))}

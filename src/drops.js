@@ -47,7 +47,7 @@ export function wire(track,stops){
   const host=document.createElement('li');host.className='drip';host.setAttribute('role','presentation');host.setAttribute('aria-hidden','true');track.append(host);track.classList.add('moving');
   const wide=matchMedia('(min-width:940px)'),R=9.5,O=22,d={r:R,p:0,speed:0,...waves()},N=stops.map(()=>({r:0,...waves(),on:false}));let P=[],end=1,flatWay=true,b={};
   const goal=()=>{const r=track.getBoundingClientRect(),h=innerHeight;return cl((h*.74-r.top)/max(r.height,h*.42))};
-  const wake=sheet(host,(w,h)=>{flatWay=wide.matches;const a=host.getBoundingClientRect();P=stops.map(s=>{const r=s.getBoundingClientRect();return(flatWay?r.left-a.left:r.top-a.top+(3))+9.5});end=flatWay?w-O:h-O},h=>{
+  const wake=sheet(host,(w,h)=>{flatWay=wide.matches;const a=host.getBoundingClientRect();P=stops.map(s=>{const r=s.getBoundingClientRect();return(flatWay?r.left-a.left:r.top-a.top+(3))+9.5});end=flatWay?w-O:P[P.length-1];track.style.setProperty('--tail',flatWay?'0px':track.offsetHeight-end+12+'px')},h=>{
     const to=mix(P[0],end,goal());d.speed=cl(d.speed+(70*(to-d.p)-14*d.speed)*h,-1500,1500);d.p=max(P[0],d.p+d.speed*h);wobble(d,R,h,[cl(abs(d.speed)/1500,0,.26),0,0]);
     N.forEach((n,i)=>{const on=d.p>=P[i]-4;if(on!==n.on){n.on=on;stops[i].classList.toggle('on',on);if(on){kick(n,2,7);kick(d,2,-5)}else kick(d,2,4)}n.r+=((on?R+1:0)-n.r)*(1-exp(-h*11));wobble(n,R,h)});
     return abs(to-d.p)>.2||abs(d.speed)>2||!flat(d)||N.some(n=>!flat(n)||abs(n.r-(n.on?R+1:0))>.05)},

@@ -96,12 +96,11 @@ export function logo(svg,play){
       if(l.tie>=0){const o=P[l.tie],g=hypot(cx-o.x,cy-o.y)-o.r*.7;l.neck=mix(9,1.2,cl(g/75));if(g>75){const x=(cx+o.x)/2,y=(cy+o.y)/2;splash(x,y,3,l.tie*.7,0,-40);kick(o,3,1.5);l.tie=-1}l.wet=true}
       if(l.in>=0||l.melt)l.wet=true;
       if(l.in<0&&l.tie<0)P.forEach((o,j)=>{const nx=o.x-cl(o.x,cx-l.w,cx+l.w),ny=o.y-cl(o.y,cy-l.h,cy+l.h),g=hypot(nx,ny);if(g>o.r+22||l.in>=0)return;
-        texture(l);l.wet=true;
-        if(l===held||o===held||joined&&P.includes(held)){                             // touching: surface tension draws them together, then the letter melts in
+        if(l===held||o===held){texture(l);l.wet=true;                             // touching: surface tension draws them together, then the letter melts in
           if(hypot(cx-o.x,cy-o.y)<o.r+l.w*.3){l.in=j;l.when=performance.now()+i;kick(o,2,3);kick(o,3,2);if(l===held){held=o;grip.x+=l.hx;grip.y+=l.hy}}
           else if(g<o.r+6&&l!==held){l.vx+=(o.x-cx)*9*h;l.vy+=(o.y-cy)*9*h}}
-        else if(g<o.r){                                                                // a drop on its way home shoves a letter aside
-          const wx=g>.5?-nx/g:0,wy=g>.5?-ny/g:o.y>cy?-1:1,push=min((o.r-g)*40,1500)*h*9;l.vx+=wx*push;l.vy+=wy*push;l.va+=cl((o.x-cx)/l.w,-1,1)*wy*push*.012}})})}
+        else if(g<o.r+9){                                                                // a drop on its way home shoves a letter aside
+          const wx=g>.5?-nx/g:0,wy=g>.5?-ny/g:o.y>cy?-1:1,push=min((o.r+9-g)*40,1500)*h*9;l.vx+=wx*push;l.vy+=wy*push;l.va+=cl((o.x-cx)/l.w,-1,1)*wy*push*.012}})})}
   const quiet=()=>!held&&!merge&&!joined&&wave>.5&&!bits.length&&abs(tail-1)+abs(vt)<.02&&P.every(o=>abs(o.x-o.hx)+abs(o.y-o.hy)<.3&&hypot(o.vx,o.vy)<3&&flat(o))&&L.every(l=>l.in<0&&l.tie<0&&!l.melt&&abs(l.x)+abs(l.y)<.3&&hypot(l.vx,l.vy)<3&&abs(l.a)+abs(l.va)<.02);
   function frame(now){let dt=min(.034,(now-(last||now-16))/1000);last=now;while(dt>0){const h=min(dt,1/120);step(h);dt-=h}
     if(quiet()){rest();return}draw();raf=requestAnimationFrame(frame)}

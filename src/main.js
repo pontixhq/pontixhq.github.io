@@ -71,8 +71,8 @@ function hero(){
   const bad=[['fields|.first',3],['uom_|po_id',1],['fields|.first',3],['fields|.first',3],['product|_uom',2],['fields|.first',3],['18.0|.2.0.3',0],['fields|.first',3],['fields|.first',3],['read_|group',4],['fields|.first',3]];
   const filler=['self','env','def','super','create','write','search','api','browse','mapped','sudo','copy','xpath','record','field','return','import','class','for'];
   const at=[2,5,7,9,11,14,16,18,21,24,27],K=[];let f=0;
-  const pits=E.many(E.rounded(1.02,.06,1.02,.03),E.mat(C.well,{roughness:.9}),30),stems=E.many(E.rounded(.204,.1,.204,.03),E.mat('#39452f'),30);s.scene.add(pits,stems);
-  for(let i=0;i<30;i++){const x=(i%cols-(cols-1)/2)*P,z=(Math.floor(i/cols)-(rws-1)/2)*P,b=at.indexOf(i),so=socket(x,z,1.02,1.02,true);s.scene.add(so);pits.at(i,x,.005,z);stems.at(i,x,.06,z);
+  const pits=E.many(E.rounded(1.02,.06,1.02,.03),E.mat(C.well,{roughness:.9}),30),house=E.many(E.rounded(.7,.1,.7,.045),E.mat(E.HOUSE),30),stems=E.many(E.cross(.95),E.mat(E.STEM,{roughness:.45}),30,true);s.scene.add(pits,house,stems);
+  for(let i=0;i<30;i++){const x=(i%cols-(cols-1)/2)*P,z=(Math.floor(i/cols)-(rws-1)/2)*P,b=at.indexOf(i),so=socket(x,z,1.02,1.02,true);s.scene.add(so);pits.at(i,x,.005,z);house.at(i,x,.055,z);stems.at(i,x,.17,z);
     const n=b<0?cap(filler[f],f++%4===3?C.moss:C.cream,{scale:.54}):cap(bad[b][0],C.cream,{scale:.54});n.position.set(x,.36,z);s.scene.add(n);
     const k=E.rigid(w,n,.46,.31,.46);E.loose(k,false);Object.assign(k,{so,home:[x,.36,z],find:b<0?-1:bad[b][1],warn:b>=0&&bad[b][1]===4,mode:'in',y:0,wait:0,dip:0});K.push(k)}
   const read=$('#read'),sw=$$('#ver button');let target=18,auto=true;
@@ -86,7 +86,7 @@ function hero(){
   s.step=dt=>{
     if(auto&&s.t>1.7){auto=false;flip(19)}
     px+=(tx-px)*(1-Math.exp(-dt*4));py+=(ty-py)*(1-Math.exp(-dt*4));s.yaw=s.opt.yaw+Math.sin(s.t*.35)*.05+px*.09;s.pitch=s.opt.pitch+py*.05;
-    for(const k of K){k.so.step(dt);spring(k,'dip',0,dt,420,15);
+    for(const[i,k]of K.entries()){k.so.step(dt);const gone=Math.max(0,k.so.y+.2);if(gone!==k.gone){k.gone=gone;house.at(i,k.home[0],.055-gone*2.2,k.home[2]);stems.at(i,k.home[0],.17-gone*2.2,k.home[2])}spring(k,'dip',0,dt,420,15);
       if(k.next&&(k.wait-=dt)<=0){const m=k.next;k.next=null;
         if(m==='pop'){k.mode='out';k.so.shut=true;E.loose(k,true);const a=Math.atan2(k.home[2],k.home[0])+(Math.random()-.5);k.velocity.set(Math.cos(a)*(1.6+Math.random()*2),8.5+Math.random()*3.5,Math.sin(a)*1.4+1.5+Math.random()*1.2);k.angularVelocity.set((Math.random()-.5)*11,(Math.random()-.5)*5,(Math.random()-.5)*11)}
         else if(m==='warn')k.mode='warn';
@@ -148,7 +148,7 @@ function pipeline(){
 
 /* ---------- 4. two lanes: the same four errors, met one by one or listed first ---------- */
 const lanes=[];
-function lane(id,scan){let a;const s=E.view($('#lane'+id),{w:10.3,h:5.1,pitch:.5,yaw:-.2,at:[0,1.25,.1],shadow:6.5,enter:()=>a.start()});
+function lane(id,scan){let a;const s=E.view($('#lane'+id),{w:11.7,h:5,pitch:.68,yaw:-.2,at:[0,.35,.3],shadow:6.5,enter:()=>a.start()});
   a=buildLane(s,{scan,errors:LANE,log:$('#log'+id),num:$('#n'+id),now:$('#now'+id)});lanes.push(a)}
 
 /* ---------- 5. eight keys, one per code family ---------- */

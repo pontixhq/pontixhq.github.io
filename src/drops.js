@@ -26,20 +26,25 @@ export function kept(art){
   S=>S.draw((x,y)=>{const k=4;let e=exp(-ball(d,x,y)/k);if(mode==='sit'||mode==='back')e+=exp(-seg(x,y,d.x-R*.3,ground-3,d.x+R*.3,ground-3,2)/k);if(mode==='slide')e+=exp(-seg(x,y,wall-1,Y[n],wall-1,max(Y[n],d.y),1.2)/k);for(const b of bits)e+=exp(-(hypot(x-b.x,y-b.y)-b.r)/2.5);return e>1e-30?max(-k*log(e),x-wall,y-ground):99},()=>1,
     [[d.x-R*2.2,d.y-R*2.2,wall+2,ground+3],[0,0,wall+2,ground+3]]))}
 
-/* a drop swallows the old name on its way out, and leaves the new one on its way back */
+/* a drop swallows the old name on its way out, and leaves the new one on its way back. The old name stays above it, struck through,
+   and the next example slides in from below, so nothing changes unseen */
 export function renamed(art){
   const NAMES=[['users','user_ids','a field of res.groups','high'],['hr.contract','hr.version','a model','medium'],['web_editor','html_editor','a module','high']],top=art.querySelector('.was'),low=art.querySelector('.sure');
   const d={r:9,x:-40,y:0,...waves()},words={};let W=0,H=0,size=26,i=0,t=0,X=-60,phase='read',old,neu,text,tone=0,at=0;
-  const word=s=>words[s]||=written(s,`700 ${size}px M,monospace`,size),say=()=>{top.textContent=NAMES[i][2];low.textContent='confidence: '+NAMES[i][3];old=word(NAMES[i][0]);neu=word(NAMES[i][1]);text=old;tone=0};
-  document.fonts.load('700 26px M').then(()=>sheet(art,(w,h)=>{W=w;H=h;size=min(40,w/7.7);for(const k in words)delete words[k];d.y=h/2-2;say()},h=>{
+  const word=s=>words[s]||=written(s,`700 ${size}px M,monospace`,size),all=()=>[top,art.querySelector('.wet'),low],
+    slide=(e,a,b,duration,delay=0)=>e.animate([a,b].map(y=>({transform:`translateY(${y}px)`,opacity:y?0:1})),{duration,delay,fill:'both',easing:b?'cubic-bezier(.5,0,.9,.5)':'cubic-bezier(.2,1.3,.4,1)'}),
+    was=()=>{const s=document.createElement('s');s.textContent=NAMES[i][0];top.append(', was ',s);slide(s,8,0,380);slide(low,14,0,420,650)},
+    say=()=>{top.textContent=NAMES[i][2];low.textContent='confidence: '+NAMES[i][3];old=word(NAMES[i][0]);neu=word(NAMES[i][1]);text=old;tone=0};
+  document.fonts.load('700 26px M').then(()=>sheet(art,(w,h)=>{W=w;H=h;size=min(40,w/7.7);for(const k in words)delete words[k];d.y=h/2-2;for(const e of all())e?.getAnimations().forEach(a=>a.cancel());low.style.opacity=0;phase='read';t=0;say()},h=>{
     t+=h;const full=q=>sqrt(64+q.area*.8/PI);
     if(phase==='read'){d.x=X=-60;if(t>1.5){phase='eat';t=0}}
     else if(phase==='eat'){const u=t/1.05,x=mix(-26,old.w+40,u*u*(3-2*u));d.vx=(x-d.x)/h;d.x=X=x;d.r=mix(8,full(old),sm(x,0,old.w));if(u>=1){phase='turn';t=0;kick(d,2,-9);kick(d,3,5);text=neu;tone=1}}
-    else if(phase==='turn'){d.vx=0;d.x+=(max(old.w,neu.w)+26-d.x)*(1-exp(-h*9));X=1e3;if(t>.42){phase='write';t=0;d.from=d.x}}
+    else if(phase==='turn'){d.vx=0;d.x+=(max(old.w,neu.w)+26-d.x)*(1-exp(-h*9));X=1e3;if(t>.42){phase='write';t=0;d.from=d.x;was()}}
     else if(phase==='write'){const u=t/1.05,x=mix(d.from,-34,u*u*(3-2*u));d.vx=(x-d.x)/h;d.x=X=x;d.r=mix(full(neu),7,1-sm(x,0,neu.w));if(u>=1){phase='hold';t=0;X=-60}}
-    else if(t>1.9){phase='read';t=0;i=(i+1)%NAMES.length;say();d.x=X=-60}
+    else if(phase==='hold'){if(t>2.1){phase='leave';t=0;all().forEach((e,n)=>slide(e,0,-26,240,n*50))}}
+    else if(t>.38){phase='read';t=0;i=(i+1)%NAMES.length;say();d.x=X=-60;all().slice(0,2).forEach((e,n)=>slide(e,30,0,460,n*90))}
     const s=cl(abs(d.vx||0)/1900,0,.2);wobble(d,d.r,h,[phase==='turn'?0:s,0,0]);d.dy=sin(t*9)*(phase==='eat'||phase==='write'?2.2:0)},
-  S=>{const y0=d.y,moving=phase!=='read'&&phase!=='hold';S.draw((x,y)=>{const k=2.6,a=max(text.at(x,y-y0),X-x);let e=a<30?exp(-a/k):0;at=0;if(moving){const l=hypot(x-d.x,y-y0-(d.dy||0))||1e-6,b=l-d.r*(1+ripple(d,(x-d.x)/l)),q=exp(-b/k);at=1/(1+exp(cl((b-a)/5,-20,20)));e+=q}return e>1e-30?-k*log(e):99},()=>moving?mix(tone,1,at):tone,
+  S=>{const y0=d.y,moving=phase==='eat'||phase==='turn'||phase==='write';S.draw((x,y)=>{const k=2.6,a=max(text.at(x,y-y0),X-x);let e=a<30?exp(-a/k):0;at=0;if(moving){const l=hypot(x-d.x,y-y0-(d.dy||0))||1e-6,b=l-d.r*(1+ripple(d,(x-d.x)/l)),q=exp(-b/k);at=1/(1+exp(cl((b-a)/5,-20,20)));e+=q}return e>1e-30?-k*log(e):99},()=>moving?mix(tone,1,at):tone,
     [[max(0,X-4),y0-size,text.w+4,y0+size],[d.x-d.r*1.5,y0-d.r*1.5,d.x+d.r*1.5,y0+d.r*1.5]])},'fine'));art.classList.add('drawn')}
 
 /* the wire: it fills as you scroll, and the drop at its end merges with every moment it reaches */

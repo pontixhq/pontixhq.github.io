@@ -59,6 +59,16 @@
   "from": "19.0",
   "to": "20.0"
  },
+ "PTX-A107": {
+  "sev": "error",
+  "msg": "create of kpi.threshold uses data as one dictionary, but under @api.model 19.0 always passes it a list of them: creating a record fails or skips this code. Use @api.model_create_multi and loop over the list.",
+  "path": "kpi/models/kpi_threshold.py",
+  "line": 65,
+  "url": "https://github.com/OCA/reporting-engine/blob/816fad4d99edf94ed648eb00cc41247b02be4e45/kpi/models/kpi_threshold.py#L65",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
  "PTX-D904": {
   "sev": "warning",
   "msg": "Decimal precision 'Product Unit of Measure' does not exist in 19.0: Odoo rounds with 2 digits instead, without a warning. Record uom.decimal_product_uom, which has the same id, is named 'Product Unit' there.",

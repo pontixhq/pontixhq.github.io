@@ -17,7 +17,7 @@ PAGES=[('','start','Quick start','Install Pontix and get your first report.'),
  ('limits/','limits','Limits and accuracy','What Pontix misses, and how it was measured.')]
 # where each section of usage.md ends up; what no page shows goes to GitHub
 HOME={'paths-and-shells':'','which-modules-are-checked':'','running-a-plan':'','what-you-need':'','reading-the-text-report':'report/','ptx-codes':'codes/',
- 'third-party-dependencies':'integrate/','the-json-report':'integrate/','exit-codes-and-ci':'integrate/','known-limitations':'limits/','what-pontix-checks-and-how':'limits/','stability':'limits/','security':'limits/'}
+ 'third-party-dependencies':'integrate/','comparing-with-a-port':'workflow/','the-json-report':'integrate/','exit-codes-and-ci':'integrate/','known-limitations':'limits/','what-pontix-checks-and-how':'limits/','stability':'limits/','security':'limits/'}
 # the blind figures are written out in limits.md: stop the build when validation.md says something else
 assert '(37 of 47)' in validation and re.search(r'\(42 of\s+>?\s*42\)',validation),'limits.md quotes other blind figures than validation.md'
 

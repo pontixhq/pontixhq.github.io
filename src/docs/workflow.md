@@ -52,6 +52,10 @@ A ported module should have no errors left. As an example, this is OCA's `base_l
 
 Keep `--from 18.0 --to 19.0` when you check the ported code. Pontix notes that its version is no longer 18.0, which is what you want.
 
+Then check that the port keeps the data your users typed in. This is the one thing a clean report on the new code cannot tell you.
+
+{{usage: Comparing with a port}}
+
 ## 6. Test it for real
 
 Pontix reads code. It cannot tell you that the module works. Before you go live:

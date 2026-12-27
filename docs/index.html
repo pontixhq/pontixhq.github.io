@@ -115,6 +115,10 @@ pontix plan --from 18.0 --to 19.0 ^
 <td>The same third-party modules in the <code class="nb">--to</code> version. Needs <code class="nb">--deps</code>.</td>
 </tr>
 <tr>
+<td><code class="nb">--ported DIR</code></td>
+<td>A folder with the <code class="nb">--addons</code> modules already ported to <code class="nb">--to</code>. The report then says what the ports do to stored data (<a href="workflow/#comparing-with-a-port">Comparing with a port</a>). Repeat it for several.</td>
+</tr>
+<tr>
 <td><code class="nb">--modules a,b,c</code></td>
 <td>Report only these modules.</td>
 </tr>
@@ -151,7 +155,7 @@ over lines differs.</p>
   --addons %USERPROFILE%\client\custom</pre><button class="copy" type="button">Copy</button></div><ul>
 <li><strong><code class="nb">~</code> is your home folder</strong> at the start of any path option
 (<code class="nb">--core-from</code>, <code class="nb">--core-to</code>, <code class="nb">--addons</code>, <code class="nb">--deps</code>, <code class="nb">--deps-to</code>,
-<code class="nb">--output</code>), in every shell: Pontix expands it itself, because
+<code class="nb">--ported</code>, <code class="nb">--output</code>), in every shell: Pontix expands it itself, because
 PowerShell on Windows and cmd pass it on unchanged, and bash and zsh do
 not expand it after <code class="nb">=</code> (<code class="nb">--addons=~/custom</code>). <code class="nb">~/x</code> and <code class="nb">~\x</code> both work; <code class="nb">~name</code>
 (another user's home) is not expanded.</li>
@@ -188,7 +192,9 @@ folders declares does not hide a field the upgrade removes for this
 one. When a dependency cannot be installed in the source version,
 Pontix falls back to everything it found, rather than guess.</li>
 <li>A module whose manifest version is not of the <code class="nb">--from</code> series gets a
-notice: it may not be migrated yet, and the findings may be noisy.</li>
+notice. One of the <code class="nb">--to</code> series looks ported already, and the findings
+are what is left; any other may not be migrated yet, and its findings may
+be noisy.</li>
 </ul>
 <nav class="step" aria-label="Pages"><a href="report/" class="next" rel="next"><i aria-hidden="true"></i><span>Next</span><b>Read the report</b></a></nav></main></div>
 <footer><p>Something wrong or missing here? <a href="https://github.com/pontixhq/pontix/issues">Open an issue</a>, without client code or data.</p><p>"Odoo" is a trademark of Odoo S.A. Pontix is not affiliated with or endorsed by Odoo S.A.</p></footer></body></html>

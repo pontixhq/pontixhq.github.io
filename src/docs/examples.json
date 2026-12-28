@@ -132,6 +132,16 @@
   "from": "18.0",
   "to": "19.0"
  },
+ "PTX-F207": {
+  "sev": "warning",
+  "msg": "Module stock_maintenance of 19.0 has a field maintenance.equipment.location_id of its own, which clashes with this one where both are installed: Many2one to stock.location, where this one is Many2one to maintenance.location. Odoo keeps the one that loads last, so code that expects the other breaks. Rename the field, and move its data in a migration script.",
+  "path": "maintenance_location/models/maintenance_equipment.py",
+  "line": 10,
+  "url": "https://github.com/OCA/maintenance/blob/ccd30afaf9199bb9fce6081de020d8beae2a1e79/maintenance_location/models/maintenance_equipment.py#L10",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
  "PTX-J101": {
   "sev": "error",
   "msg": "Web client module @payment/js/payment_form does not exist in 19.0: the module's JavaScript fails to load.",

@@ -67,7 +67,15 @@ updates the module;</li>
 <li>a field that is no longer stored, or a model that is gone (<a class="ref" href="../codes/#PTX-D901"><code class="nb">PTX-D901</code></a>):
 the old values stay in the database, where nothing reads them;</li>
 <li>a stored field of another type (<a class="ref" href="../codes/#PTX-D903"><code class="nb">PTX-D903</code></a>), unless every value keeps its
-meaning, as from <code class="nb">Char</code> to <code class="nb">Text</code> or from <code class="nb">Integer</code> to <code class="nb">Float</code>.</li>
+meaning, as from <code class="nb">Char</code> to <code class="nb">Text</code> or from <code class="nb">Integer</code> to <code class="nb">Float</code>;</li>
+<li>a selection key your module had, on its own field or added to another one,
+that is no longer accepted (<a class="ref" href="../codes/#PTX-D902"><code class="nb">PTX-D902</code></a>): Odoo leaves the old value in the
+rows that hold it;</li>
+<li>a relation that points to another model (<a class="ref" href="../codes/#PTX-D905"><code class="nb">PTX-D905</code></a>): the ids in a
+<code class="nb">Many2one</code> column stand for other records there, and one that stands for
+none stops the update. A <code class="nb">Many2many</code> starts empty, or keeps the wrong ids
+when <code class="nb">relation=</code> names its table. If the new model is probably the old one
+renamed, a <code class="nb">Many2one</code> is an <code class="nb">info</code>.</li>
 </ul>
 <p>Nothing is said about data Odoo works out again or cleans up: related
 fields, computed ones users cannot write, and transient models. Core's data
@@ -80,8 +88,10 @@ whose version is not above the module's. A script that names the field but
 does not run, such as <code class="nb">post_migrate.py</code>, is named in the finding.</p>
 <p>A module without a port, or one Pontix cannot read or install, gets a note
 that it is not compared. Give <code class="nb">--deps</code> and <code class="nb">--deps-to</code> as for any plan.</p>
-<p>Not compared yet: the choices of a selection field, the model a relation
-points to, and scripts outside the module (<code class="nb">--upgrade-path</code>). A common name
+<p>A change made by another module, while the port declares the field as before,
+is not reported here. Selection keys Pontix cannot read (a method, a
+variable) are not compared, and neither are scripts outside the module
+(<code class="nb">--upgrade-path</code>). A common name
 such as <code class="nb">name</code> or <code class="nb">state</code> may appear in a script for another reason: read
 the notes.</p>
 <h2 id="6-test-it-for-real">6. Test it for real</h2>

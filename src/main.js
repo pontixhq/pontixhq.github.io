@@ -143,12 +143,12 @@ function families(){
 
 /* ---------- 6. validation: a key per result, an empty socket per miss ---------- */
 function tray(cv){
-  const on=+cv.dataset.on,all=+cv.dataset.all,cols=12,rw=Math.ceil(all/cols),P=.62;
-  const s=E.view(cv,{w:8.9,h:4.3,pitch:.92,yaw:0,at:[0,.1,0],shadow:5,enter:()=>{if(!still)s.hot=due=true}});let due=false,sway=0;E.floor(s,-.36);
+  const on=+cv.dataset.on,all=+cv.dataset.all,cols=all>60?16:12,rw=Math.ceil(all/cols),P=.62;
+  const s=E.view(cv,{w:cols*P+1.46,h:rw*P+1.82,pitch:.92,yaw:0,at:[0,.1,0],shadow:5,enter:()=>{if(!still)s.hot=due=true}});let due=false,sway=0;E.floor(s,-.36);
   const b=slab(cols*P+.3,.36,rw*P+.3,C.board,.1);b.position.y=-.18;s.scene.add(b);
   const pits=E.many(E.rounded(.54,.02,.54,.01,1),E.mat(C.well,{roughness:.9}),all),keys=E.many(E.capGeo(.54,.34,.54),E.mat(C.ok),on,true);s.scene.add(pits,keys);
   const K=[];for(let i=0;i<all;i++){const x=(i%cols-(cols-1)/2)*P,z=(Math.floor(i/cols)-(rw-1)/2)*P;pits.at(i,x,.006,z);if(i<on){keys.at(i,x,.18,z,0,0,still?1:0);K.push({x,z,y:0,vy:0,r:0,vr:0,d:still?0:1e9,i})}}
-  function drop(){for(const k of K){k.y=2.6+Math.random()*.6;k.vy=0;k.d=k.i*(E.phone?.02:.028);k.r=(Math.random()-.5)*3;k.vr=0;k.rest=false;keys.at(k.i,k.x,0,k.z,0,0,0)}s.hot=true;due=s.idle=false;E.kick()}
+  function drop(){for(const k of K){k.y=2.6+Math.random()*.6;k.vy=0;k.d=k.i*(E.phone?.9:1.3)/on;k.r=(Math.random()-.5)*3;k.vr=0;k.rest=false;keys.at(k.i,k.x,0,k.z,0,0,0)}s.hot=true;due=s.idle=false;E.kick()}
   // on a phone only one scene runs at the full frame rate: the second tray waits for its turn, and a finished one lies still
   s.step=dt=>{const mine=!E.phone||E.isLive(s);if(due&&mine)drop();if(mine)sway+=dt;s.yaw=Math.sin(sway*.4)*.1;for(const k of K){if(k.rest||(k.d-=dt)>0)continue;k.vy-=26*dt;k.y+=k.vy*dt;if(k.y<0){k.y=0;k.vy=k.vy<-1.2?-k.vy*.34:0}spring(k,'r',0,dt,60,9);k.rest=!k.y&&!k.vy&&Math.abs(k.r)+Math.abs(k.vr)<.02;keys.at(k.i,k.x,.18+k.y,k.z,k.r,k.r*.6)}if(s.hot&&!due&&K.every(k=>k.rest)){s.hot=false;s.idle=E.phone}};
   cv.onclick=()=>{if(!still)drop()}}

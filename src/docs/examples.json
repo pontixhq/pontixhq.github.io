@@ -142,6 +142,16 @@
   "from": "18.0",
   "to": "19.0"
  },
+ "PTX-F208": {
+  "sev": "error",
+  "msg": "Selection field ir.actions.act_window.target no longer accepts 'inline' in 19.0, set by record hr_appraisal_oca.action_hr_appraisal_config_settings: Odoo raises ValueError when it loads the file. It accepts: current, new, fullscreen, main.",
+  "path": "hr_appraisal_oca/wizard/res_config_settings_views.xml",
+  "line": 32,
+  "url": "https://github.com/OCA/hr/blob/86518aa4b52648bbb5c4a43685691ebbafbee987/hr_appraisal_oca/wizard/res_config_settings_views.xml#L32",
+  "sug": null,
+  "from": "18.0",
+  "to": "19.0"
+ },
  "PTX-J101": {
   "sev": "error",
   "msg": "Web client module @payment/js/payment_form does not exist in 19.0: the module's JavaScript fails to load.",
@@ -246,8 +256,8 @@
   "to": "19.0"
  },
  "PTX-M003": {
-  "sev": "warning",
-  "msg": "migrations/18.0.1.1.4 is for a version below 19.0: its scripts never run again.",
+  "sev": "info",
+  "msg": "Scripts in migrations/ for 18.0.1.1.4: on the way to 19.0, Odoo runs them only where the installed version of the module is older. Keep them while such databases exist, and check that they work in 19.0.",
   "path": "account_asset_management/migrations/18.0.1.1.4",
   "line": null,
   "url": "https://github.com/OCA/account-financial-tools/tree/22b03375235722805d9ee5bc5332c65af19284aa/account_asset_management/migrations/18.0.1.1.4",

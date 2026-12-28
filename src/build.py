@@ -56,10 +56,10 @@ page=f'''<!doctype html>
 
 {more.FIT}
 
-<section class="wrap" id="trust"><h2>how far to trust it.</h2><p class="lead">Three blind rounds on 15 randomly drawn OCA modules, 18.0 to 19.0.</p>
-<div class="two"><div class="stat"><strong>37 of 47</strong><span>required changes reported (78.7% recall). Empty sockets are the ones it missed.</span><canvas class="tray" data-on="37" data-all="47" aria-hidden="true"></canvas></div>
-<div class="stat"><strong>42 of 42</strong><span>errors and warnings correct in the same rounds.</span><canvas class="tray" data-on="42" data-all="42" aria-hidden="true"></canvas></div></div>
-<ul class="limits"><li>One person wrote the answer keys and judged the results, and that person builds Pontix. The sample is small and has no client modules.</li><li>Pontix reads source code. It does not run Odoo's upgrade scripts or prove how your data will migrate.</li><li>No finding does not mean the upgrade is safe. Test on a copy of your database.</li></ul>
+<section class="wrap" id="trust"><h2>how far to trust it.</h2><p class="lead">Four blind rounds on 25 randomly drawn modules, 15 from OCA and 10 from companies, 18.0 to 19.0.</p>
+<div class="two"><div class="stat"><strong>73 of 95</strong><span>required changes reported (76.8% recall). Empty sockets are the ones it missed.</span><canvas class="tray" data-on="73" data-all="95" aria-hidden="true"></canvas></div>
+<div class="stat"><strong>87 of 93</strong><span>errors and warnings correct in the same rounds.</span><canvas class="tray" data-on="87" data-all="93" aria-hidden="true"></canvas></div></div>
+<ul class="limits"><li>This is an internal evaluation: Pontix Labs, the maker of Pontix, wrote the answer keys and judged the results. The sample is small, and no module in it was written for a single client.</li><li>Pontix reads source code. It does not run Odoo's upgrade scripts or prove how your data will migrate.</li><li>No finding does not mean the upgrade is safe. Test on a copy of your database.</li></ul>
 <p class="fine">Method, misses and caveats are in the <a href="{GH}/blob/main/docs/validation.md">validation report</a>.</p></section>
 
 {more.QUEST}

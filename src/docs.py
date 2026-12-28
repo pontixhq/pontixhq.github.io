@@ -19,7 +19,7 @@ PAGES=[('','start','Quick start','Install Pontix and get your first report.'),
 HOME={'paths-and-shells':'','which-modules-are-checked':'','running-a-plan':'','what-you-need':'','reading-the-text-report':'report/','ptx-codes':'codes/',
  'third-party-dependencies':'integrate/','comparing-with-a-port':'workflow/','the-json-report':'integrate/','exit-codes-and-ci':'integrate/','known-limitations':'limits/','what-pontix-checks-and-how':'limits/','stability':'limits/','security':'limits/'}
 # the blind figures are written out in limits.md: stop the build when validation.md says something else
-assert '(37 of 47)' in validation and re.search(r'\(42 of\s+>?\s*42\)',validation),'limits.md quotes other blind figures than validation.md'
+assert all(f'({n})' in validation for n in ('37 of 47','40 of 42','36 of 48','47 of 51','73 of 95','87 of 93')),'limits.md quotes other blind figures than validation.md'
 
 slug=lambda t:re.sub(r'\s+','-',re.sub(r'[^\w\s-]','',re.sub(r'<[^>]+>|`','',t).lower()).strip())
 def section(title):

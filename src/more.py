@@ -119,7 +119,7 @@ ASK=[('Does it change my code?','No. It reads your modules and writes a report. 
  ('Which upgrades does it cover?','18.0 to 19.0. 19.0 to 20.0 works too, as a preview: the checks run on the real 20.0 source, but no blind round has measured them yet. It goes one version at a time, so 18.0 to 20.0 in one step is not possible.'),
  ('Does it work with Odoo Enterprise?','Yes, if you have the source. Give both versions of the folder with <code>--deps</code> and <code>--deps-to</code>, the same way as OCA modules.'),
  ('May I use it on client projects?',f'The scanner and the command line tool are under the Functional Source License, which allows use inside your company and professional services around it. What it does not allow is a competing product or service. The <a href="{GH}/blob/main/LICENSE-FSL.md">license text</a> decides, not this summary.'),
- ('The report is empty. Am I safe?','No. In the blind rounds it reported 37 of 47 required changes, so 10 were missed. An empty report means there is less to do, not that there is nothing to test.')]
+ ('The report is empty. Am I safe?','No. In the blind rounds it reported 73 of 95 required changes, so 22 were missed. An empty report means there is less to do, not that there is nothing to test.')]
 QUEST='<section class="wrap ask" id="ask"><h2>before you try it.</h2><div>'+''.join(f'<details name="ask"><summary>{q}</summary><p>{a}</p></details>' for q,a in ASK)+'</div></section>'
 
 # ---------- where to go from the install section, and the footer ----------

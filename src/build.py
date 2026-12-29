@@ -59,7 +59,8 @@ page=f'''<!doctype html>
 <section class="wrap" id="trust"><h2>how far to trust it.</h2><p class="lead">Four blind rounds on 25 randomly drawn modules, 15 from OCA and 10 from companies, 18.0 to 19.0.</p>
 <div class="two"><div class="stat"><strong>73 of 95</strong><span>required changes reported (76.8% recall). Empty sockets are the ones it missed.</span><canvas class="tray" data-on="73" data-all="95" aria-hidden="true"></canvas></div>
 <div class="stat"><strong>87 of 93</strong><span>errors and warnings correct in the same rounds.</span><canvas class="tray" data-on="87" data-all="93" aria-hidden="true"></canvas></div></div>
-<ul class="limits"><li>This is an internal evaluation: Pontix Labs, the maker of Pontix, wrote the answer keys and judged the results. The sample is small, and no module in it was written for a single client.</li><li>Pontix reads source code. It does not run Odoo's upgrade scripts or prove how your data will migrate.</li><li>No finding does not mean the upgrade is safe. Test on a copy of your database.</li></ul>
+<p class="lead">Pontix found that a migration script in OCA's <code>product_set</code> was never run by Odoo, so packaging data would be dropped on upgrade. The fix was merged in <a href="https://github.com/OCA/product-attribute/pull/2574">OCA/product-attribute#2574</a>.</p>
+<ul class="limits"><li>The blind rounds are an internal evaluation: Pontix Labs, the maker of Pontix, wrote the answer keys and judged the results. The sample is small, and no module in it was written for a single client.</li><li>Pontix reads source code. It does not run Odoo's upgrade scripts or prove how your data will migrate.</li><li>No finding does not mean the upgrade is safe. Test on a copy of your database.</li></ul>
 <p class="fine">Method, misses and caveats are in the <a href="{GH}/blob/main/docs/validation.md">validation report</a>.</p></section>
 
 {more.QUEST}

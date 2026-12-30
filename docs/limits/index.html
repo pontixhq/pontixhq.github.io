@@ -88,7 +88,8 @@ which 19.0 no longer reads.</li>
 actions, scheduled actions and automations a data file declares (read
 as records of its <code class="nb">model_id</code>: <code class="nb">model</code>, <code class="nb">record</code>, <code class="nb">records</code>): fields and
 models reached through
-<code class="nb">self</code>, <code class="nb">self.env[...]</code>, <code class="nb">env.ref(...)</code>, <code class="nb">Form(...)</code>, comprehensions and
+<code class="nb">self</code>, <code class="nb">self.env[...]</code>, <code class="nb">request.env[...]</code> in a controller,
+<code class="nb">env.ref(...)</code>, <code class="nb">Form(...)</code>, comprehensions and
 local variables (values written in a list comprehension, such as
 <code>[(0, 0, {...}) for p in products]</code>, included), and through what a method returns
 (<code>seller = product._select_seller()</code>, a test helper returning

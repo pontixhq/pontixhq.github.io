@@ -105,7 +105,12 @@ module (<code class="nb">from .common import Common</code>) or another module's 
 (<code class="nb">TestStockCommon</code> in <code class="nb">odoo.addons.stock.tests.common</code>); the keys of values passed to <code class="nb">create</code>, <code class="nb">write</code>, <code class="nb">copy</code>
 and <code class="nb">Command</code>s, also when a local name holds them (<code class="nb">vals = {...}</code>,
 <code class="nb">vals.update(...)</code>, <code class="nb">vals[&quot;key&quot;] = ...</code>) or a method of the same class
-returns them (<code class="nb">create(self._prepare_values())</code>); the fields of a
+returns them (<code class="nb">create(self._prepare_values())</code>); the keys a <code class="nb">create</code> or
+<code class="nb">write</code> reads from the values it is given, and those an override reads
+from or adds to the values <code class="nb">super()</code> prepares
+(<code class="nb">_get_stock_move_values</code>): Pontix takes the model to be the only one
+with a field for every key Odoo returns there, at least five, in both
+versions, and says nothing when there is no such model; the fields of a
 field definition's <code class="nb">domain=</code> on its comodel, written as a list or as a
 string that holds one (a callable domain is left alone); framework imports and calls (<code class="nb">odoo.fields.first</code>,
 <code class="nb">odoo.osv</code>, <code class="nb">BaseModel</code> methods, and <code class="nb">BaseModel</code> attributes read
